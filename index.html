@@ -16,7 +16,9 @@ section{position:relative;border:1px solid transparent;border-radius:18px;paddin
 select,input,button{font:inherit;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px 11px;transition:.15s}
 select:focus,input:focus,button:hover{outline:none;border-color:var(--cyan);box-shadow:0 0 10px color-mix(in srgb,var(--cyan) 55%,transparent)}
 button{cursor:pointer}button.on{background:linear-gradient(90deg,color-mix(in srgb,var(--cyan) 22%,transparent),color-mix(in srgb,var(--pink) 22%,transparent));border-color:var(--cyan);box-shadow:0 0 12px color-mix(in srgb,var(--cyan) 70%,transparent),inset 0 0 10px color-mix(in srgb,var(--cyan) 25%,transparent)}
-#add{width:100%;border-style:dashed;color:var(--cyan)}
+#add,.wide{width:100%;border-style:dashed;color:var(--cyan)}
+.sale{background:var(--field);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}.sale .row{margin:0 0 8px}
+.grades{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grades label{font-size:13px;color:var(--sub)}.grades input{box-sizing:border-box;width:100%}.grades input:disabled{opacity:.45}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.row select:nth-of-type(1){flex:1;min-width:150px}.row input{width:80px}
 #orders .row{background:var(--field);border:1px solid var(--line);border-radius:14px;padding:10px}
 .icon{width:36px;height:36px;flex:none;display:grid;place-items:center;font-size:24px;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--cyan) 80%,transparent))}
@@ -43,7 +45,7 @@ section{background:linear-gradient(var(--card),var(--card)) padding-box,conic-gr
 <h1>룬테라 시세 위키</h1>
 <p class="tagline">요리 / 연금술 재료계산기 · 실시간 시세</p>
 <nav class="row"><button data-job="cook">🍳 요리사</button><button data-job="alch">⚗️ 연금술사</button></nav>
-<nav class="row"><button class="on" data-tab="calc">재료 계산기</button><button data-tab="price">시세</button></nav>
+<nav class="row"><button class="on" data-tab="calc">재료 계산기</button><button data-tab="sell">판매 계산기</button><button data-tab="price">시세</button></nav>
 
 <div id="calc">
   <section><h2 id="h-make"></h2>
@@ -51,6 +53,11 @@ section{background:linear-gradient(var(--card),var(--card)) padding-box,conic-gr
   <section><h2>예상 판매금액</h2>
     <div id="money" class="sub">시세를 불러오는 중…</div><small>큰 숫자는 1개 값, 아래는 입력한 수량 전부가 그 등급일 때의 금액이에요. 팔 때 값이 바뀌면 달라져요.</small></section>
   <section><h2>필요한 재료</h2><div id="result"></div><small id="stackNote"></small></section>
+</div>
+
+<div id="sell" hidden>
+  <section><h2>실제로 만든 개수</h2><div id="sales"></div><button id="addSale" class="wide">+ 추가</button></section>
+  <section><h2>총 판매금액</h2><div id="saleTotal"></div><small>지금 시세 기준이에요. 팔 때 값이 바뀌면 달라져요.</small></section>
 </div>
 
 <div id="price" hidden>
@@ -164,6 +171,43 @@ function calc(){
   $('result').innerHTML=h+'</table>';
   money(orders);
 }
+const GRADES=['일반','고급','희귀'];
+const noRareDish=n=>job==='cook'&&R[n].s==='1'&&R[n].groups()[0].length>0;
+const sellable=()=>Object.keys(R).filter(n=>n!=='레몬에이드'&&n!=='활력의 비약');
+function addSale(o={n:J.def,c:['','','']}){
+  const d=document.createElement('div');d.className='sale';
+  d.innerHTML=`<div class="row"><span class="icon"></span><select>${sellable().map(n=>`<option value="${n}">${label(R[n])} · ${n}</option>`).join('')}</select><button title="삭제">✕</button></div>
+  <div class="grades">${GRADES.map(g=>`<label>${g}<input type="number" min="0" step="1" inputmode="numeric" placeholder="개수"></label>`).join('')}</div><div class="sub"></div>`;
+  d.querySelector('select').value=o.n;
+  d.querySelectorAll('input').forEach((e,i)=>e.value=o.c[i]);
+  d.oninput=sellCalc;d.querySelector('button').onclick=()=>{d.remove();sellCalc()};
+  $('sales').appendChild(d);
+}
+function sellCalc(){
+  const rows=[],sums=[0,0,0];let made=0,missed=false;
+  for(const d of $('sales').children){
+    const n=d.querySelector('select').value,inputs=[...d.querySelectorAll('input')];
+    inputs[2].disabled=noRareDish(n);
+    inputs[2].placeholder=inputs[2].disabled?'희귀 없음':'개수';
+    if(inputs[2].disabled)inputs[2].value='';
+    d.querySelector('.icon').innerHTML=img(n)||(job==='cook'?'🍳':'⚗️');
+    let sum=0;const text=[];
+    inputs.forEach((e,i)=>{
+      const count=Math.max(0,Math.floor(+e.value||0));if(!count)return;
+      made+=count;
+      const x=items.find(v=>v.baseName===n&&v.grade===GRADES[i]);
+      if(!x){missed=true;text.push(`${GRADES[i]} 시세 없음`);return}
+      sum+=x.price*count;sums[i]+=x.price*count;
+      text.push(`${GRADES[i]} ${fmt(x.price)}×${fmt(count)}`);
+    });
+    d.querySelector('div.sub').innerHTML=!items.length?'시세를 불러오는 중…':text.length?`${text.join(' + ')} = <b>${fmt(sum)}</b> 쿠키`:'';
+    rows.push({n,c:inputs.map(e=>e.value)});
+  }
+  try{localStorage.setItem('sale-'+job,JSON.stringify(rows))}catch(e){}
+  $('saleTotal').innerHTML=!items.length?'<div class="sub">시세를 불러오는 중…</div>':
+    `<div class="cards">${GRADES.map((g,i)=>`<div class="card">${g}<b>${fmt(sums[i])}</b><small>쿠키</small></div>`).join('')}</div>
+    <div class="card total">합계 (${fmt(made)}개)<b>${fmt(sums[0]+sums[1]+sums[2])}</b><small>쿠키${missed?' · 일부 제외':''}</small></div><br>`;
+}
 function money(orders){
   for(const d of $('orders').children)d.querySelector('.icon').innerHTML=img(d.querySelector('select').value)||(job==='cook'?'🍳':'⚗️');
   if(!items.length)return;
@@ -204,7 +248,7 @@ function showPrices(){
     h+=`<tr><td>${img(n)}${n}</td>`+['일반','고급','희귀'].map(g=>o[g]?`<td>${fmt(o[g].price)} ${pct(o[g].changePercent)}</td>`:'<td>-</td>').join('')+'</tr>';
   $('now').innerHTML=h+'</table>';
   $('status').textContent=`기준 ${all.updatedAt} · 다음 변동 ${shop.nextChangeClock}`;
-  calc();
+  calc();sellCalc();
 }
 function setJob(j){
   job=j;J=JOBS[j];R=J.R;items=[];
@@ -217,7 +261,9 @@ function setJob(j){
   $('hDish').innerHTML=opts(Object.keys(R).filter(n=>n!=='레몬에이드'&&n!=='활력의 비약'));
   $('hDish').value=J.def;
   $('money').textContent='시세를 불러오는 중…';
-  calc();showPrices();predict();
+  let sold=[];try{sold=(JSON.parse(localStorage.getItem('sale-'+j))||[]).filter(o=>sellable().includes(o.n))}catch(e){}
+  $('sales').innerHTML='';(sold.length?sold:[undefined]).forEach(o=>addSale(o));
+  calc();sellCalc();showPrices();predict();
 }
 
 let history=null;
@@ -250,6 +296,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('[data-tab]').forEach(x=>{x.classList.toggle('on',x===b);$(x.dataset.tab).hidden=x!==b});
 });
 $('add').onclick=()=>{addRow();calc()};
+$('addSale').onclick=()=>{addSale();sellCalc()};
 $('hDish').onchange=$('hGrade').onchange=predict;
 $('ore').onchange=calc;
 document.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>setJob(b.dataset.job));
