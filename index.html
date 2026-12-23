@@ -53,6 +53,14 @@ section{background:linear-gradient(var(--card),var(--card)) padding-box,conic-gr
 .sale{padding:8px;margin-bottom:8px}.sale .row{margin-bottom:6px}.grades input{padding:5px 9px}
 .parts{margin-top:6px;gap:5px}.parts span{padding:2px 7px;font-size:12px}
 .sum{margin-top:6px;padding:4px 10px;gap:6px;border-radius:8px;font-size:13px}.sum b{font-size:18px}
+#find{width:100%;box-sizing:border-box;margin-bottom:6px}
+#book h3{font-size:13px;color:var(--cyan);margin:12px 0 6px}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.recipe{border:1px solid var(--line);border-radius:10px;background:var(--field);padding:8px 10px}
+.recipe strong{display:flex;align-items:center;gap:6px;font-size:14px}.recipe img{width:20px;height:20px;image-rendering:pixelated}
+.recipe ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px}.recipe li{font-size:12px;padding:1px 7px;border-radius:6px;background:#1c1f3a;border:1px solid var(--line)}
+.recipe li img{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+.recipe small{display:block;font-size:11px;margin-top:5px}
 </style>
 </head>
 <body>
@@ -60,7 +68,7 @@ section{background:linear-gradient(var(--card),var(--card)) padding-box,conic-gr
 <h1>룬테라 시세 위키</h1>
 <p class="tagline">요리 / 연금술 재료계산기 · 실시간 시세</p>
 <nav class="row"><button data-job="cook">🍳 요리사</button><button data-job="alch">⚗️ 연금술사</button></nav>
-<nav class="row"><button class="on" data-tab="calc">재료 계산기</button><button data-tab="sell">판매 계산기</button><button data-tab="price">시세</button></nav>
+<nav class="row"><button class="on" data-tab="calc">재료 계산기</button><button data-tab="sell">판매 계산기</button><button data-tab="recipe">레시피</button><button data-tab="price">시세</button></nav>
 
 <div id="calc">
   <section><h2 id="h-make"></h2>
@@ -73,6 +81,10 @@ section{background:linear-gradient(var(--card),var(--card)) padding-box,conic-gr
 <div id="sell" hidden>
   <section><h2>실제로 만든 개수</h2><div id="sales"></div><button id="addSale" class="wide">+ 추가</button></section>
   <section><h2>총 판매금액</h2><div id="saleTotal"></div><small>지금 시세 기준이에요. 팔 때 값이 바뀌면 달라져요.</small></section>
+</div>
+
+<div id="recipe" hidden>
+  <section><h2>레시피</h2><input id="find" type="search" placeholder="이름이나 재료로 검색 (예: 감자)"><div id="book"></div><small>1개 만들 때 필요한 수량이에요.</small></section>
 </div>
 
 <div id="price" hidden>
@@ -151,8 +163,14 @@ const fmt=n=>n.toLocaleString('ko-KR');
 const opts=a=>a.map(x=>`<option>${x}</option>`).join('');
 const label=r=>+r.s?r.s+'단계':'기본';
 let all=null,items=[],nextAt=0;
+// 위키 아이콘 파일 이름
+const ICONS={"감자 수프":"gf_dish_potato_soup","호박죽":"gf_dish_pumpkin_porridge","송어 버터구이":"gf_dish_trout","무조림":"gf_dish_mackerel","우렁 쌈밥":"gf_dish_seasnail","옥수수전":"gf_dish_northern_pike","피라니아 튀김":"gf_dish_piranha","비트 샐러드":"gf_dish_moorish_idol","해마 맑은국":"gf_dish_seahorse","애호박볶음":"gf_dish_squid","오이냉국":"gf_dish_flying_fish","양배추찜":"gf_dish_cowfish","레몬구이":"gf_dish_ocean_sunfish","호박전":"gf_dish_bass","오이 샐러드":"gf_dish_salmon","양배추전골":"gf_dish_koi","레몬 세비체":"gf_dish_pterois","레몬에이드":"gf_dish_lemonade","쑤기미 매운탕":"gf_dish_stonefish","토마토 파스타":"gf_dish_king_crab","고구마 조림":"gf_dish_sea_cucumber","키위 소스 구이":"gf_dish_sturgeon","청새치 스테이크":"gf_dish_swordfish","고추튀김":"gf_dish_pufferfish","키위 카르파초":"gf_dish_coelacanth","바다거북 수프":"gf_dish_sea_turtle","이슬의 비약":"gf_elixir_dew","산들바람의 비약":"gf_elixir_breeze","활력의 비약":"gf_elixir_vitality","풍요의 비약":"gf_elixir_abundance","물결의 비약":"gf_elixir_ripple","숲의 비약":"gf_elixir_forest","화덕의 비약":"gf_elixir_hearth","흐름의 비약":"gf_elixir_flow","파도의 비약":"gf_elixir_wave","나이테의 비약":"gf_elixir_growth_ring","볼칸의 비약":"gf_elixir_vulcan","담금질의 비약":"gf_elixir_tempering","미식의 비약":"gf_elixir_gourmet","결실의 비약":"gf_elixir_fruition","제련의 비약":"gf_elixir_smelting","토트의 비약":"gf_elixir_thoth","강꼬치고기":"gf_northern_pike","피라니아":"gf_piranha","해마":"gf_seahorse_yellow","깃대돔":"gf_moorish_idol","오징어":"gf_squid","거북복":"gf_cowfish","날치":"gf_flying_fish","개복치":"gf_ocean_sunfish","배스":"gf_largemouth_bass","연어":"gf_salmon","비단잉어":"gf_koi","쏠배감펭":"gf_pterois","쑤기미":"gf_stonefish","왕게":"gf_red_king_crab","철갑상어":"gf_sturgeon","해삼":"gf_sea_cucumber","청새치":"gf_swordfish","실러캔스":"gf_coelacanth","복어":"gf_pufferfish","바다거북":"gf_sea_turtle","옥수수":"crop_corn","상추":"crop_lettuce","무":"crop_radish","양파":"crop_onion","애호박":"crop_zucchini","오이":"crop_cucumber","양배추":"crop_cabbage","레몬":"crop_lemon","고추":"crop_pepper","토마토":"crop_tomato","고구마":"crop_sweet_potato","키위":"crop_kiwi","감자":"mc_potato","당근":"mc_carrot","호박":"mc_pumpkin","밀":"mc_wheat","비트":"mc_beetroot","사탕수수":"mc_sugar_cane","달콤한 열매":"mc_sweet_berries","수박 조각":"mc_melon_slice","설탕":"mc_sugar","말린 켈프":"mc_dried_kelp","뼛가루":"mc_bone_meal","발광 열매":"mc_glow_berries","코코아 콩":"mc_cocoa_beans","꿀이 든 병":"mc_honey_bottle","참나무 심재":"oak_heartwood","자작나무 심재":"birch_heartwood","가문비나무 심재":"spruce_heartwood","정글나무 심재":"jungle_heartwood","짙은 참나무 심재":"dark_oak_heartwood","벚나무 심재":"cherry_heartwood","창백한 참나무 심재":"pale_oak_heartwood","다이아몬드":"gf_mineral_pure_diamond","구리":"gf_mineral_pure_copper","청금석":"gf_mineral_pure_lapis","레드스톤":"gf_mineral_pure_redstone","석탄":"gf_mineral_pure_coal","송어":"gf_trout","고등어":"gf_mackerel","우렁이":"gf_seasnail"};
+const ico=text=>{
+  const name=text.replace(/\(.*$/,'').trim().replace(/ \d+$/,'').replace(/^(순수한|연금된|강화된) /,'');
+  return ICONS[name]?`<img src="https://giraffemc.com/wiki-assets/.gitbook/assets/icons/${ICONS[name]}.png" alt="" loading="lazy" onerror="this.remove()">`:'';
+};
 const iconOf=n=>items.find(x=>x.baseName===n&&x.grade==='일반')?.icon||'';
-const img=n=>iconOf(n)?`<img src="${iconOf(n)}" alt="">`:'';
+const img=n=>iconOf(n)?`<img src="${iconOf(n)}" alt="">`:ico(n);
 
 function addRow(o={n:J.def,q:1,u:'셜커'}){
   const options=Object.entries(R).map(([n,r])=>`<option value="${n}">${label(r)} · ${n}</option>`).join('');
@@ -181,10 +199,68 @@ function calc(){
   total.forEach((t,i)=>{
     const rows=Object.entries(t).filter(x=>x[1].n);if(!rows.length)return;
     h+=`<tr><th colspan="4">${J.groups[i]}</th></tr>`;
-    for(const[name,{n,size}]of rows){const s=n/size/27;h+=`<tr><td>${name}</td><td>${fmt(n)}</td><td>${pack(n,size)}</td><td>${Number.isInteger(s)?s:s.toFixed(2)}</td></tr>`}
+    for(const[name,{n,size}]of rows){const s=n/size/27;h+=`<tr><td>${ico(name)}${name}</td><td>${fmt(n)}</td><td>${pack(n,size)}</td><td>${Number.isInteger(s)?s:s.toFixed(2)}</td></tr>`}
   });
   $('result').innerHTML=h+'</table>';
   money(orders);
+}
+// 레시피 탭에 보이는 참고 정보 (요리: 제철 계절, 비약: 효과 일반/고급/희귀)
+const INFO=Object.fromEntries(`송어 버터구이|봄
+무조림|겨울
+우렁 쌈밥|봄
+옥수수전|여름
+피라니아 튀김|가을
+비트 샐러드|여름
+해마 맑은국|겨울
+애호박볶음|여름 · 가을
+오이냉국|봄 · 여름
+양배추찜|가을 · 겨울
+레몬구이|봄 · 겨울
+호박전|여름 · 가을
+오이 샐러드|봄
+양배추전골|겨울
+레몬 세비체|봄
+레몬에이드|봄 · 겨울
+쑤기미 매운탕|가을
+토마토 파스타|봄
+고구마 조림|가을 · 겨울
+키위 소스 구이|봄 · 겨울
+청새치 스테이크|봄 · 여름
+고추튀김|여름 · 가을
+키위 카르파초|봄 · 겨울
+바다거북 수프|가을
+이슬의 비약|마나 회복 +5 / +7.5 / +10
+산들바람의 비약|마나 회복 속도 +5% / +7.5% / +10%
+활력의 비약|마나 회복 +25 / +37.5 / +50
+풍요의 비약|가이아의 축복 +9 / +13.5 / +18%p
+물결의 비약|기척·입질 단축 +5.75 / +8.25 / +11.25%
+숲의 비약|고다마의 축복 +5.25 / +7.5 / +10.25%p
+화덕의 비약|요리 시간 감소 +2.75 / +4 / +5.5%
+흐름의 비약|마나 회복 속도 +150 / +225 / +300%
+파도의 비약|트리톤의 축복 +10 / +14.75 / +20%p
+나이테의 비약|희귀 심재 +5.25 / +8 / +10.5%p
+볼칸의 비약|볼칸의 축복 +13.5 / +20.5 / +27%p
+담금질의 비약|순수한 광물 +25 / +37.5 / +50%p
+미식의 비약|요리 재료 손실 방지 +8 / +12 / +16%p
+결실의 비약|희귀 작물 +4 / +6 / +8%p
+제련의 비약|추가 채굴 +8.25 / +12.25 / +16.25%p
+토트의 비약|희귀 비약 +22.75 / +34.25 / +45.5%p`.split('\n').map(l=>l.split('|')));
+function ingredients(n){
+  const g=R[n].groups(0);
+  if(job==='cook')return g.flat().map(([name,c])=>`${name} ${c}`);
+  // 비약 광물은 사용할 수 있는 등급을 모두 보여줘요
+  const ore=[1,2].map(k=>R[n].groups(k)[1][0]).filter((x,i)=>x&&x[0].startsWith(ORE[i+1])).map(([name,c])=>`${name.split(' ')[0]} ${c}`);
+  return [...g[0].map(([a,c])=>`${a} ${c}`),...g[1].map(([a,c])=>`${a} ${c}${ore.length?' (또는 '+ore.join(' · ')+')':''}`),...g[2].map(([a,c])=>`${a} ${c}`)];
+}
+function book(){
+  const q=$('find').value.trim(),tiers={};
+  for(const n of Object.keys(R)){
+    const list=ingredients(n);
+    if(q&&!n.includes(q)&&!list.some(x=>x.includes(q)))continue;
+    const info=INFO[n]?`<small>${job==='cook'?'재료 계절: ':''}${INFO[n]}</small>`:'';
+    (tiers[label(R[n])]??=[]).push(`<div class="recipe"><strong>${img(n)}${n}</strong><ul>${list.map(x=>`<li>${ico(x)}${x}</li>`).join('')}</ul>${info}</div>`);
+  }
+  $('book').innerHTML=Object.entries(tiers).map(([t,c])=>`<h3>${t}</h3><div class="book">${c.join('')}</div>`).join('')||'<p class="sub">검색 결과가 없어요.</p>';
 }
 const GRADES=['일반','고급','희귀'];
 const noRareDish=n=>job==='cook'&&R[n].s==='1'&&R[n].groups()[0].length>0;
@@ -263,7 +339,7 @@ function showPrices(){
     h+=`<tr><td>${img(n)}${n}</td>`+['일반','고급','희귀'].map(g=>o[g]?`<td>${fmt(o[g].price)} ${pct(o[g].changePercent)}</td>`:'<td>-</td>').join('')+'</tr>';
   $('now').innerHTML=h+'</table>';
   $('status').textContent=`기준 ${all.updatedAt} · 다음 변동 ${shop.nextChangeClock}`;
-  calc();sellCalc();
+  calc();sellCalc();book();
 }
 function setJob(j){
   job=j;J=JOBS[j];R=J.R;items=[];
@@ -278,7 +354,8 @@ function setJob(j){
   $('money').textContent='시세를 불러오는 중…';
   let sold=[];try{sold=(JSON.parse(localStorage.getItem('sale-'+j))||[]).filter(o=>sellable().includes(o.n))}catch(e){}
   $('sales').innerHTML='';(sold.length?sold:[undefined]).forEach(o=>addSale(o));
-  calc();sellCalc();showPrices();predict();
+  $('find').value='';
+  calc();sellCalc();book();showPrices();predict();
 }
 
 let history=null;
@@ -314,6 +391,7 @@ $('add').onclick=()=>{addRow();calc()};
 $('addSale').onclick=()=>{addSale();sellCalc()};
 $('hDish').onchange=$('hGrade').onchange=predict;
 $('ore').onchange=calc;
+$('find').oninput=book;
 document.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>setJob(b.dataset.job));
 setJob(job);loadPrices();loadHistory();
 setInterval(()=>{if(!nextAt||Date.now()>nextAt+30000){loadPrices();loadHistory()}},60000);
