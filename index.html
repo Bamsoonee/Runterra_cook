@@ -114,7 +114,7 @@ const UNIT={'셜커':27*99,'세트':99,'개':1};
 const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString('ko-KR');
 const opts=a=>a.map(x=>`<option>${x}</option>`).join('');
-const label=r=>+r.s?r.s+'단계':'바닐라';
+const label=r=>+r.s?r.s+'단계':'기본';
 let all=null,items=[],nextAt=0;
 const iconOf=n=>items.find(x=>x.baseName===n&&x.grade==='일반')?.icon||'';
 const img=n=>iconOf(n)?`<img src="${iconOf(n)}" alt="">`:'';
