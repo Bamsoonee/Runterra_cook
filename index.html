@@ -53,7 +53,8 @@ section{background:linear-gradient(var(--card),var(--card)) padding-box,conic-gr
 .sale{padding:8px;margin-bottom:8px}.sale .row{margin-bottom:6px}.grades input{padding:5px 9px}
 .parts{margin-top:6px;gap:5px}.parts span{padding:2px 7px;font-size:12px}
 .sum{margin-top:6px;padding:4px 10px;gap:6px;border-radius:8px;font-size:13px}.sum b{font-size:18px}
-#find{width:100%;box-sizing:border-box;margin-bottom:6px}
+.base{display:block;font-size:11px}
+#find,#pfind{width:100%;box-sizing:border-box;margin-bottom:6px}
 #book h3{font-size:13px;color:var(--cyan);margin:12px 0 6px}
 .book{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
 .recipe{border:1px solid var(--line);border-radius:10px;background:var(--field);padding:8px 10px}
@@ -88,7 +89,7 @@ section{background:linear-gradient(var(--card),var(--card)) padding-box,conic-gr
 </div>
 
 <div id="price" hidden>
-  <section><h2>지금 시세</h2><div id="status" class="sub">불러오는 중…</div><div id="now"></div><small>기준가 대비 -20% ~ +10% 안에서 변동하고, 많이 팔린 상품은 값이 내려가요.</small></section>
+  <section><h2>지금 시세</h2><div id="status" class="sub">불러오는 중…</div><input id="pfind" type="search" placeholder="이름으로 검색 (예: 파스타)"><div id="now"></div><p id="pnone" class="sub" hidden>검색 결과가 없어요.</p><small>기준가 대비 -20% ~ +10% 안에서 변동하고, 많이 팔린 상품은 값이 내려가요.</small></section>
   <section><h2>다음 변동 추정</h2>
     <div class="row"><select id="hDish"></select><select id="hGrade"><option>희귀</option><option>고급</option><option>일반</option></select></div>
     <div id="predict"></div></section>
@@ -262,6 +263,12 @@ function book(){
   }
   $('book').innerHTML=Object.entries(tiers).map(([t,c])=>`<h3>${t}</h3><div class="book">${c.join('')}</div>`).join('')||'<p class="sub">검색 결과가 없어요.</p>';
 }
+// 시세 표에서 검색어가 들어간 상품만 보여줘요
+function filterNow(){
+  const q=$('pfind').value.replace(/\s/g,''),rows=[...$('now').querySelectorAll('tr')].slice(1);
+  rows.forEach(r=>r.hidden=!r.cells[0].textContent.replace(/\s/g,'').includes(q));
+  $('pnone').hidden=!rows.length||rows.some(r=>!r.hidden);
+}
 const GRADES=['일반','고급','희귀'];
 const noRareDish=n=>job==='cook'&&R[n].s==='1'&&R[n].groups()[0].length>0;
 const sellable=()=>Object.keys(R).filter(n=>n!=='레몬에이드'&&n!=='활력의 비약');
@@ -336,8 +343,9 @@ function showPrices(){
   const best=o=>Math.max(...Object.values(o).map(x=>x.changePercent));
   let h='<table><tr><th>상품 (비쌀수록 위)</th><th>일반</th><th>고급</th><th>희귀</th></tr>';
   for(const[n,o]of Object.entries(by).sort((a,b)=>best(b[1])-best(a[1])))
-    h+=`<tr><td>${img(n)}${n}</td>`+['일반','고급','희귀'].map(g=>o[g]?`<td>${fmt(o[g].price)} ${pct(o[g].changePercent)}</td>`:'<td>-</td>').join('')+'</tr>';
+    h+=`<tr><td>${img(n)}${n}</td>`+['일반','고급','희귀'].map(g=>o[g]?`<td>${fmt(o[g].price)} ${pct(o[g].changePercent)}<small class="base">기준 ${fmt(o[g].basePrice)}</small></td>`:'<td>-</td>').join('')+'</tr>';
   $('now').innerHTML=h+'</table>';
+  filterNow();
   $('status').textContent=`기준 ${all.updatedAt} · 다음 변동 ${shop.nextChangeClock}`;
   calc();sellCalc();book();
 }
@@ -354,7 +362,7 @@ function setJob(j){
   $('money').textContent='시세를 불러오는 중…';
   let sold=[];try{sold=(JSON.parse(localStorage.getItem('sale-'+j))||[]).filter(o=>sellable().includes(o.n))}catch(e){}
   $('sales').innerHTML='';(sold.length?sold:[undefined]).forEach(o=>addSale(o));
-  $('find').value='';
+  $('find').value='';$('pfind').value='';
   calc();sellCalc();book();showPrices();predict();
 }
 
@@ -392,6 +400,7 @@ $('addSale').onclick=()=>{addSale();sellCalc()};
 $('hDish').onchange=$('hGrade').onchange=predict;
 $('ore').onchange=calc;
 $('find').oninput=book;
+$('pfind').oninput=filterNow;
 document.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>setJob(b.dataset.job));
 setJob(job);loadPrices();loadHistory();
 setInterval(()=>{if(!nextAt||Date.now()>nextAt+30000){loadPrices();loadHistory()}},60000);
