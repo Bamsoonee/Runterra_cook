@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기린월드 요리사 도우미</title>
+<style>
+:root{--bg:#faf8f4;--card:#fff;--line:#e5dfd3;--text:#2b2620;--sub:#7d7466;--accent:#c2622d;--up:#1a7f4b;--down:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1a17;--card:#262320;--line:#3b362f;--text:#ece7de;--sub:#a39a8b;--accent:#e58a54;--up:#5ccf92;--down:#f07f70}}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,'Malgun Gothic',sans-serif}
+main{max-width:820px;margin:auto;padding:16px}
+h1{font-size:22px}h2{font-size:16px;margin:0 0 10px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;overflow-x:auto}
+select,input,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+button{cursor:pointer}button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.row{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.row select:first-child{flex:1;min-width:150px}.row input{width:80px}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}th{color:var(--sub);font-weight:600}
+.up{color:var(--up)}.down{color:var(--down)}small,.sub{color:var(--sub)}
+</style>
+</head>
+<body>
+<main>
+<h1>🍳 기린월드 요리사 도우미</h1>
+<nav class="row"><button class="on" data-tab="calc">재료 계산기</button><button data-tab="price">시세</button></nav>
+
+<div id="calc">
+  <section><h2>만들 요리</h2><div id="orders"></div><button id="add">+ 요리 추가</button></section>
+  <section><h2>필요한 재료</h2><div id="result"></div><small>음식·물고기·농부작물 한 칸 99개, 바닐라 작물 한 칸 64개, 셜커 27칸 기준. 재료 손실 방지 효과는 빼지 않은 수량이에요.</small></section>
+</div>
+
+<div id="price" hidden>
+  <section><h2>지금 시세</h2><div id="status" class="sub">불러오는 중…</div><div id="now"></div><small>기준가 대비 -20% ~ +10% 안에서 변동하고, 많이 팔린 요리는 값이 내려가요.</small></section>
+  <section><h2>다음 변동 추정</h2>
+    <div class="row"><select id="hDish"></select><select id="hGrade"><option>희귀</option><option>고급</option><option>일반</option></select></div>
+    <div id="predict"></div></section>
+</div>
+</main>
+<script>
+// 요리|단계|물고기|바닐라|농부작물   (위키 2026-12-23 기준. 레시피가 바뀌면 여기만 고치면 돼요)
+const DATA=`감자 수프|1||감자 8,당근 4|
+호박죽|1||호박 2,밀 4,사탕수수 2|
+송어 버터구이|1|송어 1|감자 16|양파 1,상추 1
+무조림|1|고등어 1|당근 16|무 1,양파 1
+우렁 쌈밥|1|우렁이 1|밀 8|상추 1,양파 1
+옥수수전|2|강꼬치고기 1,피라니아 1|밀 8|옥수수 4,상추 4
+피라니아 튀김|2|피라니아 1,해마 1|감자 16|옥수수 4,무 4
+비트 샐러드|2|깃대돔 1,강꼬치고기 1|비트 8|상추 4,옥수수 4
+해마 맑은국|2|해마 1,깃대돔 1|당근 16|무 4,양파 4
+애호박볶음|2|오징어 1,거북복 1|당근 16|애호박 4,옥수수 4
+오이냉국|2|날치 1,개복치 1|사탕수수 8|오이 4,상추 4
+양배추찜|2|거북복 1,날치 1|감자 16|양배추 4,무 4
+레몬구이|2|개복치 1,오징어 1|감자 16|레몬 4,양파 4
+호박전|2|배스 1,연어 1|호박 4|애호박 4,옥수수 4
+오이 샐러드|2|연어 1,비단잉어 1|비트 8|오이 4,양파 4
+양배추전골|2|비단잉어 1,쏠배감펭 1|당근 16|양배추 4,양파 4
+레몬 세비체|2|쏠배감펭 1,배스 1|달콤한 열매 8|레몬 4,상추 4
+레몬에이드|2||사탕수수 8|레몬 4
+쑤기미 매운탕|3|쑤기미 1,왕게 1|감자 16|고추 4,무 4
+토마토 파스타|3|왕게 1,철갑상어 1|밀 8|토마토 4,양파 4
+고구마 조림|3|해삼 1,쑤기미 1|당근 16|고구마 4,양배추 4
+키위 소스 구이|3|철갑상어 1,해삼 1|달콤한 열매 8|키위 4,레몬 4
+청새치 스테이크|3|청새치 1,실러캔스 1|감자 16|토마토 4,오이 4
+고추튀김|3|복어 1,청새치 1|밀 8|고추 4,옥수수 4
+키위 카르파초|3|실러캔스 1,바다거북 1|비트 8|키위 4,양파 4
+바다거북 수프|3|바다거북 1,복어 1|호박 4|고구마 4,고추 4`;
+const list=s=>s?s.split(',').map(x=>{const i=x.lastIndexOf(' ');return[x.slice(0,i),+x.slice(i+1)]}):[];
+const R={};DATA.split('\n').forEach(l=>{const[n,s,f,v,c]=l.split('|');R[n]={s,groups:[list(f),list(v),list(c)]}});
+const GROUPS=[['물고기',99],['바닐라 작물',64],['농부 작물',99]];
+const UNIT={'셜커':27*99,'세트':99,'개':1};
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('ko-KR');
+const opts=a=>a.map(x=>`<option>${x}</option>`).join('');
+const options=Object.entries(R).map(([n,r])=>`<option value="${n}">${r.s}단계 · ${n}</option>`).join('');
+let items=[],nextAt=0;
+
+let saved=[];try{saved=JSON.parse(localStorage.getItem('cook'))||[]}catch(e){}
+function addRow(o={n:'토마토 파스타',q:1,u:'셜커'}){
+  const d=document.createElement('div');d.className='row';
+  d.innerHTML=`<select>${options}</select><input type="number" min="0" step="1"><select>${opts(Object.keys(UNIT))}</select><button title="삭제">✕</button>`;
+  const[n,u]=d.querySelectorAll('select'),q=d.querySelector('input');
+  n.value=o.n;q.value=o.q;u.value=o.u;
+  d.oninput=calc;d.querySelector('button').onclick=()=>{d.remove();calc()};
+  $('orders').appendChild(d);
+}
+function pack(n,size){
+  const sets=Math.floor(n/size),rest=n%size;
+  return (sets?sets+'세트':'')+(rest?' '+rest+'개':'')||'0';
+}
+function calc(){
+  const total=[{},{},{}],orders=[];
+  for(const d of $('orders').children){
+    const[n,u]=d.querySelectorAll('select'),q=Math.max(0,+d.querySelector('input').value||0);
+    orders.push({n:n.value,q,u:u.value});
+    const count=Math.ceil(q*UNIT[u.value]);
+    R[n.value].groups.forEach((g,i)=>g.forEach(([name,c])=>total[i][name]=(total[i][name]||0)+c*count));
+  }
+  try{localStorage.setItem('cook',JSON.stringify(orders))}catch(e){}
+  let h='<table><tr><th>재료</th><th>총 개수</th><th>세트</th><th>셜커</th></tr>';
+  total.forEach((t,i)=>{
+    const rows=Object.entries(t).filter(x=>x[1]);if(!rows.length)return;
+    const[label,size]=GROUPS[i];
+    h+=`<tr><th colspan="4">${label}</th></tr>`;
+    for(const[name,n]of rows){const s=n/size/27;h+=`<tr><td>${name}</td><td>${fmt(n)}</td><td>${pack(n,size)}</td><td>${Number.isInteger(s)?s:s.toFixed(2)}</td></tr>`}
+  });
+  $('result').innerHTML=h+'</table>';
+}
+
+const pct=p=>`<small class="${p>0?'up':p<0?'down':''}">${p>0?'+':''}${p.toFixed(1)}%</small>`;
+async function loadPrices(){
+  try{
+    const j=await(await fetch('https://giraffemc.com/prices.json?shop='+encodeURIComponent('요리사 상점'),{cache:'no-store'})).json();
+    items=j.items.filter(x=>x.shopId==='COOK_SHOP');
+    const shop=j.shops.find(x=>x.shopId==='COOK_SHOP');
+    nextAt=Date.parse(shop.nextChangeAt);
+    const by={};items.forEach(x=>(by[x.baseName]??={})[x.grade]=x);
+    const best=o=>Math.max(...Object.values(o).map(x=>x.changePercent));
+    let h='<table><tr><th>요리 (비쌀수록 위)</th><th>일반</th><th>고급</th><th>희귀</th></tr>';
+    for(const[n,o]of Object.entries(by).sort((a,b)=>best(b[1])-best(a[1])))
+      h+=`<tr><td>${n}</td>`+['일반','고급','희귀'].map(g=>o[g]?`<td>${fmt(o[g].price)} ${pct(o[g].changePercent)}</td>`:'<td>-</td>').join('')+'</tr>';
+    $('now').innerHTML=h+'</table>';
+    $('status').textContent=`기준 ${j.updatedAt} · 다음 변동 ${shop.nextChangeClock}`;
+  }catch(e){$('status').textContent='시세를 불러오지 못했어요. 잠시 후 새로고침해 주세요.'}
+}
+
+let history=null;
+async function loadHistory(){
+  const user=location.hostname.match(/^(.+)\.github\.io$/),repo=location.pathname.split('/')[1];
+  const urls=['history.json'];
+  if(user&&repo&&!repo.includes('.'))urls.unshift(`https://raw.githubusercontent.com/${user[1]}/${repo}/HEAD/history.json`);
+  for(const u of urls)try{const r=await fetch(u,{cache:'no-store'});if(r.ok){history=await r.json();break}}catch(e){}
+  predict();
+}
+function predict(){
+  const box=$('predict'),key=$('hDish').value+'|'+$('hGrade').value;
+  if(!history)return box.textContent='아직 쌓인 기록이 없어요. 자동 수집을 설정하면 며칠 뒤부터 보여요.';
+  const rows=history.filter(r=>key in r.p).map(r=>({t:r.t,v:r.p[key]}));
+  if(!rows.length)return box.textContent='이 요리는 기록이 없어요.';
+  const cur=rows.at(-1).v;
+  let up=0,same=0,down=0;
+  for(let i=0;i<rows.length-1;i++)if(Math.abs(rows[i].v-cur)<=5){const d=rows[i+1].v-rows[i].v;d>0?up++:d<0?down++:same++}
+  const n=up+same+down;
+  let h=`<p>마지막 기록: ${pct(cur)}</p>`;
+  h+=n<5?`<p class="sub">비슷한 상황 기록이 ${n}번뿐이라 아직 추정하지 않아요. (5번 이상 필요)</p>`
+    :`<p>비슷한 가격대(±5%p) ${n}번 중 다음 변동에서 <b class="up">상승 ${Math.round(up/n*100)}%</b> · 유지 ${Math.round(same/n*100)}% · <b class="down">하락 ${Math.round(down/n*100)}%</b></p>`;
+  const hours={};rows.forEach(r=>(hours[+r.t.slice(11,13)]??=[]).push(r.v));
+  h+='<table><tr><th>변동 시각</th><th>평균 등락</th><th>기록 수</th></tr>';
+  Object.keys(hours).sort((a,b)=>a-b).forEach(k=>{const a=hours[k];h+=`<tr><td>${k}시</td><td>${pct(a.reduce((x,y)=>x+y,0)/a.length)}</td><td>${a.length}</td></tr>`});
+  box.innerHTML=h+'</table><small>과거 기록의 통계라서 실제와 다를 수 있어요.</small>';
+}
+
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-tab]').forEach(x=>{x.classList.toggle('on',x===b);$(x.dataset.tab).hidden=x!==b});
+});
+$('add').onclick=()=>{addRow();calc()};
+$('hDish').innerHTML=opts(Object.keys(R).filter(n=>n!=='레몬에이드'));
+$('hDish').value='토마토 파스타';
+$('hDish').onchange=$('hGrade').onchange=predict;
+(saved.filter(o=>R[o.n]&&UNIT[o.u]).length?saved.filter(o=>R[o.n]&&UNIT[o.u]):[undefined]).forEach(o=>addRow(o));
+calc();loadPrices();loadHistory();
+setInterval(()=>{if(!nextAt||Date.now()>nextAt+30000){loadPrices();loadHistory()}},60000);
+</script>
+</body>
+</html>
