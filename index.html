@@ -30,6 +30,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--sub);font-weight:60
 th[colspan]{color:var(--cyan);background:color-mix(in srgb,var(--cyan) 8%,transparent)}tr:hover td{background:color-mix(in srgb,var(--violet) 12%,transparent)}
 .up{color:var(--up)}.down{color:var(--down)}small,.sub{color:var(--sub)}
 [hidden]{display:none!important}
+.card.empty{display:flex;flex-direction:column}.card.empty b{margin:auto 0;font-size:17px}
 @property --angle{syntax:'<angle>';initial-value:0deg;inherits:false}
 section{background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(from var(--angle),var(--cyan),var(--violet),var(--pink),var(--cyan)) border-box;border-width:2px;animation:spin 5s linear infinite}
 @keyframes spin{to{--angle:360deg}}
@@ -175,7 +176,7 @@ function money(orders){
     const noRare=job==='cook'&&R[o.n].s==='1'&&R[o.n].groups()[0].length>0;
     h+=`<div class="sub">${o.n} · 1개 가격</div><div class="cards">`+G.map((g,i)=>{
       const x=items.find(v=>v.baseName===o.n&&v.grade===g);
-      if(!x){missed[i]++;return `<div class="card">${g}<b>${i===2&&noRare?'희귀 없음':'시세 없음'}</b></div>`}
+      if(!x){missed[i]++;return `<div class="card empty">${g}<b>${i===2&&noRare?'희귀 없음':'시세 없음'}</b></div>`}
       sums[i]+=x.price*count;priced[i]++;
       return `<div class="card">${g}<b>${fmt(x.price)}</b><small>쿠키 / 1개<br>${fmt(count)}개 ${fmt(x.price*count)}</small></div>`;
     }).join('')+'</div>';
