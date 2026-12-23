@@ -40,7 +40,7 @@ section{background:linear-gradient(var(--card),var(--card)) padding-box,conic-gr
 <body>
 <main>
 <h1>룬테라 시세 위키</h1>
-<p class="tagline"> 요리 / 연금술 재료계산기 · 실시간 시세 </p>
+<p class="tagline">요리 / 연금술 재료계산기 · 실시간 시세</p>
 <nav class="row"><button data-job="cook">🍳 요리사</button><button data-job="alch">⚗️ 연금술사</button></nav>
 <nav class="row"><button class="on" data-tab="calc">재료 계산기</button><button data-tab="price">시세</button></nav>
 
@@ -48,7 +48,7 @@ section{background:linear-gradient(var(--card),var(--card)) padding-box,conic-gr
   <section><h2 id="h-make"></h2>
     <div class="row" id="oreRow">광물 등급<select id="ore"><option value="0">순수한</option><option value="1">연금된</option><option value="2">강화된</option></select></div><div id="orders"></div><button id="add">+ 추가</button></section>
   <section><h2>예상 판매금액</h2>
-    <div id="money" class="sub">시세를 불러오는 중…</div><small>만든 것 전부가 그 등급이라고 가정하고 지금 시세로 계산해요. 팔 때 값이 바뀌면 달라져요.</small></section>
+    <div id="money" class="sub">시세를 불러오는 중…</div><small>큰 숫자는 1개 값, 아래는 입력한 수량 전부가 그 등급일 때의 금액이에요. 팔 때 값이 바뀌면 달라져요.</small></section>
   <section><h2>필요한 재료</h2><div id="result"></div><small id="stackNote"></small></section>
 </div>
 
@@ -166,17 +166,22 @@ function calc(){
 function money(orders){
   for(const d of $('orders').children)d.querySelector('.icon').innerHTML=img(d.querySelector('select').value)||(job==='cook'?'🍳':'⚗️');
   if(!items.length)return;
-  const missing=new Set();
-  const cards=['일반','고급','희귀'].map(g=>{
-    let sum=0,skip=0;
-    for(const o of orders){
-      const count=Math.ceil(o.q*UNIT[o.u]);if(!count)continue;
-      const x=items.find(i=>i.baseName===o.n&&i.grade===g);
-      if(x)sum+=x.price*count;else{skip++;missing.add(o.n+' '+g)}
-    }
-    return `<div class="card">${g}<b>${fmt(sum)}</b><small>쿠키${skip?' · 일부 제외':''}</small></div>`;
-  });
-  $('money').innerHTML=`<div class="cards">${cards.join('')}</div>`+(missing.size?`<small>시세가 없어 제외: ${[...missing].join(', ')}</small><br>`:'');
+  const G=['일반','고급','희귀'],sums=[0,0,0],priced=[0,0,0],missed=[0,0,0];
+  const live=orders.filter(o=>Math.ceil(o.q*UNIT[o.u])>0);
+  let h='';
+  for(const o of live){
+    const count=Math.ceil(o.q*UNIT[o.u]);
+    // 1단계 생선 요리는 희귀 요리가 나오지 않아요
+    const noRare=job==='cook'&&R[o.n].s==='1'&&R[o.n].groups()[0].length>0;
+    h+=`<div class="sub">${o.n} · 1개 가격</div><div class="cards">`+G.map((g,i)=>{
+      const x=items.find(v=>v.baseName===o.n&&v.grade===g);
+      if(!x){missed[i]++;return `<div class="card">${g}<b>${i===2&&noRare?'희귀 없음':'시세 없음'}</b></div>`}
+      sums[i]+=x.price*count;priced[i]++;
+      return `<div class="card">${g}<b>${fmt(x.price)}</b><small>쿠키 / 1개<br>${fmt(count)}개 ${fmt(x.price*count)}</small></div>`;
+    }).join('')+'</div>';
+  }
+  if(live.length>1)h+='<div class="sub">전체 합계: '+G.map((g,i)=>`${g} <b>${priced[i]?fmt(sums[i]):'-'}</b>${missed[i]&&priced[i]?' (일부 제외)':''}`).join(' · ')+'</div>';
+  $('money').innerHTML=h||'<small>수량을 입력해 주세요.</small>';
 }
 
 const pct=p=>`<small class="${p>0?'up':p<0?'down':''}">${p>0?'+':''}${p.toFixed(1)}%</small>`;
