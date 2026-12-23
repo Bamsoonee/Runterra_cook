@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>기린월드 요리사 도우미</title>
+<title>기린월드 요리사·연금술사 도우미</title>
 <style>
 :root{--bg:#faf8f4;--card:#fff;--line:#e5dfd3;--text:#2b2620;--sub:#7d7466;--accent:#c2622d;--up:#1a7f4b;--down:#c0392b}
 @media(prefers-color-scheme:dark){:root{--bg:#1c1a17;--card:#262320;--line:#3b362f;--text:#ece7de;--sub:#a39a8b;--accent:#e58a54;--up:#5ccf92;--down:#f07f70}}
@@ -29,17 +29,20 @@ section{box-shadow:0 4px 14px rgba(0,0,0,.06)}h1{margin:8px 0 14px}
 </head>
 <body>
 <main>
-<h1>🍳 기린월드 요리사 도우미</h1>
+<h1>🦒 기린월드 생활 도우미</h1>
+<nav class="row"><button data-job="cook">🍳 요리사</button><button data-job="alch">⚗️ 연금술사</button></nav>
 <nav class="row"><button class="on" data-tab="calc">재료 계산기</button><button data-tab="price">시세</button></nav>
 
 <div id="calc">
-  <section><h2>만들 요리</h2><div id="orders"></div><button id="add">+ 요리 추가</button></section>
-  <section><h2>예상 판매금액</h2><div id="money" class="sub">시세를 불러오는 중…</div><small>만든 요리 전부가 그 등급이라고 가정하고 지금 시세로 계산해요. 팔 때 값이 바뀌면 달라져요.</small></section>
-  <section><h2>필요한 재료</h2><div id="result"></div><small>음식·물고기·농부작물 한 칸 99개, 바닐라 작물 한 칸 64개, 셜커 27칸 기준. 재료 손실 방지 효과는 빼지 않은 수량이에요.</small></section>
+  <section><h2 id="h-make"></h2>
+    <div class="row" id="oreRow">광물 등급<select id="ore"><option value="0">순수한</option><option value="1">연금된</option><option value="2">강화된</option></select></div><div id="orders"></div><button id="add">+ 추가</button></section>
+  <section><h2>예상 판매금액</h2>
+    <div id="money" class="sub">시세를 불러오는 중…</div><small>만든 것 전부가 그 등급이라고 가정하고 지금 시세로 계산해요. 팔 때 값이 바뀌면 달라져요.</small></section>
+  <section><h2>필요한 재료</h2><div id="result"></div><small id="stackNote"></small></section>
 </div>
 
 <div id="price" hidden>
-  <section><h2>지금 시세</h2><div id="status" class="sub">불러오는 중…</div><div id="now"></div><small>기준가 대비 -20% ~ +10% 안에서 변동하고, 많이 팔린 요리는 값이 내려가요.</small></section>
+  <section><h2>지금 시세</h2><div id="status" class="sub">불러오는 중…</div><div id="now"></div><small>기준가 대비 -20% ~ +10% 안에서 변동하고, 많이 팔린 상품은 값이 내려가요.</small></section>
   <section><h2>다음 변동 추정</h2>
     <div class="row"><select id="hDish"></select><select id="hGrade"><option>희귀</option><option>고급</option><option>일반</option></select></div>
     <div id="predict"></div></section>
@@ -47,7 +50,7 @@ section{box-shadow:0 4px 14px rgba(0,0,0,.06)}h1{margin:8px 0 14px}
 </main>
 <script>
 // 요리|단계|물고기|바닐라|농부작물   (위키 2026-12-23 기준. 레시피가 바뀌면 여기만 고치면 돼요)
-const DATA=`감자 수프|1||감자 8,당근 4|
+const COOK=`감자 수프|1||감자 8,당근 4|
 호박죽|1||호박 2,밀 4,사탕수수 2|
 송어 버터구이|1|송어 1|감자 16|양파 1,상추 1
 무조림|1|고등어 1|당근 16|무 1,양파 1
@@ -73,22 +76,53 @@ const DATA=`감자 수프|1||감자 8,당근 4|
 고추튀김|3|복어 1,청새치 1|밀 8|고추 4,옥수수 4
 키위 카르파초|3|실러캔스 1,바다거북 1|비트 8|키위 4,양파 4
 바다거북 수프|3|바다거북 1,복어 1|호박 4|고구마 4,고추 4`;
+// 비약|숙련도 단계|심재|광물:이름:순수:연금:강화|바닐라 재료   (0은 사용할 수 없는 등급)
+const ALCH=`이슬의 비약|0|||수박 조각 12
+산들바람의 비약|0|||설탕 12
+활력의 비약|1|참나무 심재(등급무관) 1|다이아몬드:3:9:18|꿀이 든 병 1
+풍요의 비약|1|자작나무 심재 1|구리:4:12:24|수박 조각 8
+물결의 비약|1|가문비나무 심재 1|청금석:2:6:12|말린 켈프 8
+숲의 비약|1|참나무 심재 1|레드스톤:2:6:12|뼛가루 8
+화덕의 비약|1|자작나무 심재 1|석탄:2:6:12|설탕 8
+흐름의 비약|2|정글나무 심재 5|다이아몬드:2:6:0|발광 열매 8
+파도의 비약|2|정글나무 심재 5|청금석:1:3:0|말린 켈프 16
+나이테의 비약|2|짙은 참나무 심재 5|구리:3:9:0|뼛가루 6
+볼칸의 비약|2|짙은 참나무 심재 5|레드스톤:2:0:0|발광 열매 4
+담금질의 비약|2|짙은 참나무 심재 5|석탄:1:3:0|코코아 콩 12
+미식의 비약|2|정글나무 심재 5|석탄:1:3:0|코코아 콩 8
+결실의 비약|3|벚나무 심재 5|구리:3:9:0|뼛가루 2
+제련의 비약|3|벚나무 심재 5|레드스톤:2:0:0|발광 열매 6
+토트의 비약|3|창백한 참나무 심재 5|석탄:1:3:0|꿀이 든 병 1`;
 const list=s=>s?s.split(',').map(x=>{const i=x.lastIndexOf(' ');return[x.slice(0,i),+x.slice(i+1)]}):[];
-const R={};DATA.split('\n').forEach(l=>{const[n,s,f,v,c]=l.split('|');R[n]={s,groups:[list(f),list(v),list(c)]}});
-const GROUPS=[['물고기',99],['바닐라 작물',64],['농부 작물',99]];
+const parse=(data,make)=>Object.fromEntries(data.split('\n').map(l=>{const[n,...f]=l.split('|');return[n,make(...f)]}));
+const ORE=['순수한','연금된','강화된'];
+const JOBS={
+  cook:{shop:'COOK_SHOP',make:'만들 요리',def:'토마토 파스타',groups:['물고기','바닐라 작물','농부 작물'],
+    note:'음식·물고기·농부작물 한 칸 99개, 바닐라 작물 한 칸 64개, 셜커 27칸 기준.',
+    R:parse(COOK,(s,f,v,c)=>({s,groups:()=>[list(f),list(v),list(c)].map((g,i)=>g.map(x=>[...x,i===1?64:99]))}))},
+  alch:{shop:'ALCHEMIST_SHOP',make:'만들 비약',def:'토트의 비약',groups:['심재','광물','바닐라 재료'],
+    note:'비약·심재·광물 한 칸 99개, 바닐라 재료 64개, 꿀이 든 병 16개, 셜커 27칸 기준. (등급무관)이 아닌 심재는 희귀만 사용해요.',
+    R:parse(ALCH,(s,w,m,v)=>({s,groups:g=>{
+      const ore=[];
+      if(m){const[name,...c]=m.split(':');const k=+c[g]?g:0;ore.push([ORE[k]+' '+name,+c[k],99])}
+      return[list(w).map(x=>[...x,99]),ore,list(v).map(x=>[...x,x[0]==='꿀이 든 병'?16:64])];
+    }}))}
+};
+let job='cook';try{if(localStorage.getItem('job')==='alch')job='alch'}catch(e){}
+let J,R;
 const UNIT={'셜커':27*99,'세트':99,'개':1};
 const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString('ko-KR');
 const opts=a=>a.map(x=>`<option>${x}</option>`).join('');
-const options=Object.entries(R).map(([n,r])=>`<option value="${n}">${r.s}단계 · ${n}</option>`).join('');
-let items=[],nextAt=0;
+const label=r=>+r.s?r.s+'단계':'바닐라';
+let all=null,items=[],nextAt=0;
 const iconOf=n=>items.find(x=>x.baseName===n&&x.grade==='일반')?.icon||'';
 const img=n=>iconOf(n)?`<img src="${iconOf(n)}" alt="">`:'';
 
-let saved=[];try{saved=JSON.parse(localStorage.getItem('cook'))||[]}catch(e){}
-function addRow(o={n:'토마토 파스타',q:1,u:'셜커'}){
+function addRow(o={n:J.def,q:1,u:'셜커'}){
+  const options=Object.entries(R).map(([n,r])=>`<option value="${n}">${label(r)} · ${n}</option>`).join('');
   const d=document.createElement('div');d.className='row';
-  d.innerHTML=`<span class="icon">🍳</span><select>${options}</select><input type="number" min="0" step="1"><select>${opts(Object.keys(UNIT))}</select><button title="삭제">✕</button>`;
+  d.innerHTML=`<span class="icon"></span><select>${options}</select><input type="number" min="0" step="1"><select>${opts(Object.keys(UNIT))}</select><button title="삭제">✕</button>`;
   const[n,u]=d.querySelectorAll('select'),q=d.querySelector('input');
   n.value=o.n;q.value=o.q;u.value=o.u;
   d.oninput=calc;d.querySelector('button').onclick=()=>{d.remove();calc()};
@@ -104,21 +138,21 @@ function calc(){
     const[n,u]=d.querySelectorAll('select'),q=Math.max(0,+d.querySelector('input').value||0);
     orders.push({n:n.value,q,u:u.value});
     const count=Math.ceil(q*UNIT[u.value]);
-    R[n.value].groups.forEach((g,i)=>g.forEach(([name,c])=>total[i][name]=(total[i][name]||0)+c*count));
+    R[n.value].groups(+$('ore').value).forEach((g,i)=>g.forEach(([name,c,size])=>{
+      const t=total[i][name]??={n:0,size};t.n+=c*count}));
   }
-  try{localStorage.setItem('cook',JSON.stringify(orders))}catch(e){}
+  try{localStorage.setItem(job,JSON.stringify(orders))}catch(e){}
   let h='<table><tr><th>재료</th><th>총 개수</th><th>세트</th><th>셜커</th></tr>';
   total.forEach((t,i)=>{
-    const rows=Object.entries(t).filter(x=>x[1]);if(!rows.length)return;
-    const[label,size]=GROUPS[i];
-    h+=`<tr><th colspan="4">${label}</th></tr>`;
-    for(const[name,n]of rows){const s=n/size/27;h+=`<tr><td>${name}</td><td>${fmt(n)}</td><td>${pack(n,size)}</td><td>${Number.isInteger(s)?s:s.toFixed(2)}</td></tr>`}
+    const rows=Object.entries(t).filter(x=>x[1].n);if(!rows.length)return;
+    h+=`<tr><th colspan="4">${J.groups[i]}</th></tr>`;
+    for(const[name,{n,size}]of rows){const s=n/size/27;h+=`<tr><td>${name}</td><td>${fmt(n)}</td><td>${pack(n,size)}</td><td>${Number.isInteger(s)?s:s.toFixed(2)}</td></tr>`}
   });
   $('result').innerHTML=h+'</table>';
   money(orders);
 }
 function money(orders){
-  for(const d of $('orders').children)d.querySelector('.icon').innerHTML=img(d.querySelector('select').value)||'🍳';
+  for(const d of $('orders').children)d.querySelector('.icon').innerHTML=img(d.querySelector('select').value)||(job==='cook'?'🍳':'⚗️');
   if(!items.length)return;
   const missing=new Set();
   const cards=['일반','고급','희귀'].map(g=>{
@@ -136,19 +170,36 @@ function money(orders){
 const pct=p=>`<small class="${p>0?'up':p<0?'down':''}">${p>0?'+':''}${p.toFixed(1)}%</small>`;
 async function loadPrices(){
   try{
-    const j=await(await fetch('https://giraffemc.com/prices.json?shop='+encodeURIComponent('요리사 상점'),{cache:'no-store'})).json();
-    items=j.items.filter(x=>x.shopId==='COOK_SHOP');
-    const shop=j.shops.find(x=>x.shopId==='COOK_SHOP');
-    nextAt=Date.parse(shop.nextChangeAt);
-    const by={};items.forEach(x=>(by[x.baseName]??={})[x.grade]=x);
-    const best=o=>Math.max(...Object.values(o).map(x=>x.changePercent));
-    let h='<table><tr><th>요리 (비쌀수록 위)</th><th>일반</th><th>고급</th><th>희귀</th></tr>';
-    for(const[n,o]of Object.entries(by).sort((a,b)=>best(b[1])-best(a[1])))
-      h+=`<tr><td>${img(n)}${n}</td>`+['일반','고급','희귀'].map(g=>o[g]?`<td>${fmt(o[g].price)} ${pct(o[g].changePercent)}</td>`:'<td>-</td>').join('')+'</tr>';
-    $('now').innerHTML=h+'</table>';
-    calc();
-    $('status').textContent=`기준 ${j.updatedAt} · 다음 변동 ${shop.nextChangeClock}`;
-  }catch(e){$('status').textContent='시세를 불러오지 못했어요. 잠시 후 새로고침해 주세요.';if(!items.length)$('money').textContent=$('status').textContent}
+    all=await(await fetch('https://giraffemc.com/prices.json',{cache:'no-store'})).json();
+    showPrices();
+  }catch(e){$('status').textContent='시세를 불러오지 못했어요. 잠시 후 새로고침해 주세요.';if(!all)$('money').textContent=$('status').textContent}
+}
+function showPrices(){
+  if(!all)return;
+  items=all.items.filter(x=>x.shopId===J.shop);
+  const shop=all.shops.find(x=>x.shopId===J.shop);
+  nextAt=Date.parse(shop.nextChangeAt);
+  const by={};items.forEach(x=>(by[x.baseName]??={})[x.grade]=x);
+  const best=o=>Math.max(...Object.values(o).map(x=>x.changePercent));
+  let h='<table><tr><th>상품 (비쌀수록 위)</th><th>일반</th><th>고급</th><th>희귀</th></tr>';
+  for(const[n,o]of Object.entries(by).sort((a,b)=>best(b[1])-best(a[1])))
+    h+=`<tr><td>${img(n)}${n}</td>`+['일반','고급','희귀'].map(g=>o[g]?`<td>${fmt(o[g].price)} ${pct(o[g].changePercent)}</td>`:'<td>-</td>').join('')+'</tr>';
+  $('now').innerHTML=h+'</table>';
+  $('status').textContent=`기준 ${all.updatedAt} · 다음 변동 ${shop.nextChangeClock}`;
+  calc();
+}
+function setJob(j){
+  job=j;J=JOBS[j];R=J.R;items=[];
+  try{localStorage.setItem('job',j)}catch(e){}
+  document.querySelectorAll('[data-job]').forEach(x=>x.classList.toggle('on',x.dataset.job===j));
+  $('h-make').textContent=J.make;$('stackNote').textContent=J.note+' 재료 손실 방지 효과는 빼지 않은 수량이에요.';
+  $('oreRow').hidden=j!=='alch';
+  let saved=[];try{saved=(JSON.parse(localStorage.getItem(j))||[]).filter(o=>R[o.n]&&UNIT[o.u])}catch(e){}
+  $('orders').innerHTML='';(saved.length?saved:[undefined]).forEach(o=>addRow(o));
+  $('hDish').innerHTML=opts(Object.keys(R).filter(n=>n!=='레몬에이드'&&n!=='활력의 비약'));
+  $('hDish').value=J.def;
+  $('money').textContent='시세를 불러오는 중…';
+  calc();showPrices();predict();
 }
 
 let history=null;
@@ -163,7 +214,7 @@ function predict(){
   const box=$('predict'),key=$('hDish').value+'|'+$('hGrade').value;
   if(!history)return box.textContent='아직 쌓인 기록이 없어요. 자동 수집을 설정하면 며칠 뒤부터 보여요.';
   const rows=history.filter(r=>key in r.p).map(r=>({t:r.t,v:r.p[key]}));
-  if(!rows.length)return box.textContent='이 요리는 기록이 없어요.';
+  if(!rows.length)return box.textContent='이 상품은 기록이 없어요.';
   const cur=rows.at(-1).v;
   let up=0,same=0,down=0;
   for(let i=0;i<rows.length-1;i++)if(Math.abs(rows[i].v-cur)<=5){const d=rows[i+1].v-rows[i].v;d>0?up++:d<0?down++:same++}
@@ -181,11 +232,10 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('[data-tab]').forEach(x=>{x.classList.toggle('on',x===b);$(x.dataset.tab).hidden=x!==b});
 });
 $('add').onclick=()=>{addRow();calc()};
-$('hDish').innerHTML=opts(Object.keys(R).filter(n=>n!=='레몬에이드'));
-$('hDish').value='토마토 파스타';
 $('hDish').onchange=$('hGrade').onchange=predict;
-(saved.filter(o=>R[o.n]&&UNIT[o.u]).length?saved.filter(o=>R[o.n]&&UNIT[o.u]):[undefined]).forEach(o=>addRow(o));
-calc();loadPrices();loadHistory();
+$('ore').onchange=calc;
+document.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>setJob(b.dataset.job));
+setJob(job);loadPrices();loadHistory();
 setInterval(()=>{if(!nextAt||Date.now()>nextAt+30000){loadPrices();loadHistory()}},60000);
 </script>
 </body>
