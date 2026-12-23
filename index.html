@@ -32,6 +32,14 @@ th:first-child,td:first-child{text-align:left}th{color:var(--sub);font-weight:60
 th[colspan]{color:var(--cyan);background:color-mix(in srgb,var(--cyan) 8%,transparent)}tr:hover td{background:color-mix(in srgb,var(--violet) 12%,transparent)}
 .up{color:var(--up)}.down{color:var(--down)}small,.sub{color:var(--sub)}
 [hidden]{display:none!important}
+.dish{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:16px;background:var(--field)}
+.dish-name{display:flex;align-items:center;gap:10px;padding:11px 14px;border-left:5px solid var(--cyan);background:linear-gradient(90deg,color-mix(in srgb,var(--cyan) 28%,transparent),transparent)}
+.dish-name img{width:32px;height:32px;image-rendering:pixelated}.dish-name strong{font-size:20px;color:#fff;text-shadow:0 0 10px var(--cyan)}.dish-name span{margin-left:auto;font-size:13px;color:var(--text)}
+.dish .cards{margin:0;padding:12px}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.parts span{padding:5px 10px;border-radius:8px;background:#1c1f3a;border:1px solid var(--line);font-size:15px;color:#fff}
+.sum{display:flex;justify-content:flex-end;align-items:baseline;gap:8px;margin-top:8px;padding:10px 14px;border-radius:12px;color:#fff;border:1px solid var(--cyan);background:color-mix(in srgb,var(--cyan) 14%,transparent)}
+.sum b{font-size:28px;color:var(--cyan);text-shadow:0 0 10px var(--cyan)}
+.grades label{color:var(--text)!important;font-weight:700}
 .card.empty{display:flex;flex-direction:column}.card.empty b{margin:auto 0;font-size:17px}
 @property --angle{syntax:'<angle>';initial-value:0deg;inherits:false}
 section{background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(from var(--angle),var(--cyan),var(--violet),var(--pink),var(--cyan)) border-box;border-width:2px;animation:spin 5s linear infinite}
@@ -177,7 +185,7 @@ const sellable=()=>Object.keys(R).filter(n=>n!=='레몬에이드'&&n!=='활력�
 function addSale(o={n:J.def,c:['','','']}){
   const d=document.createElement('div');d.className='sale';
   d.innerHTML=`<div class="row"><span class="icon"></span><select>${sellable().map(n=>`<option value="${n}">${label(R[n])} · ${n}</option>`).join('')}</select><button title="삭제">✕</button></div>
-  <div class="grades">${GRADES.map(g=>`<label>${g}<input type="number" min="0" step="1" inputmode="numeric" placeholder="개수"></label>`).join('')}</div><div class="sub"></div>`;
+  <div class="grades">${GRADES.map(g=>`<label>${g}<input type="number" min="0" step="1" inputmode="numeric" placeholder="개수"></label>`).join('')}</div><div class="result"></div>`;
   d.querySelector('select').value=o.n;
   d.querySelectorAll('input').forEach((e,i)=>e.value=o.c[i]);
   d.oninput=sellCalc;d.querySelector('button').onclick=()=>{d.remove();sellCalc()};
@@ -200,7 +208,7 @@ function sellCalc(){
       sum+=x.price*count;sums[i]+=x.price*count;
       text.push(`${GRADES[i]} ${fmt(x.price)}×${fmt(count)}`);
     });
-    d.querySelector('div.sub').innerHTML=!items.length?'시세를 불러오는 중…':text.length?`${text.join(' + ')} = <b>${fmt(sum)}</b> 쿠키`:'';
+    d.querySelector('.result').innerHTML=!items.length?'시세를 불러오는 중…':text.length?`<div class="parts">${text.map(t=>`<span>${t}</span>`).join('')}</div><div class="sum">합계 <b>${fmt(sum)}</b> 쿠키</div>`:'';
     rows.push({n,c:inputs.map(e=>e.value)});
   }
   try{localStorage.setItem('sale-'+job,JSON.stringify(rows))}catch(e){}
@@ -218,12 +226,12 @@ function money(orders){
     const count=Math.ceil(o.q*UNIT[o.u]);
     // 1단계 생선 요리는 희귀 요리가 나오지 않아요
     const noRare=job==='cook'&&R[o.n].s==='1'&&R[o.n].groups()[0].length>0;
-    h+=`<div class="sub">${o.n} · 1개 가격</div><div class="cards">`+G.map((g,i)=>{
+    h+=`<div class="dish"><div class="dish-name">${img(o.n)}<strong>${o.n}</strong><span>1개 가격</span></div><div class="cards">`+G.map((g,i)=>{
       const x=items.find(v=>v.baseName===o.n&&v.grade===g);
       if(!x){missed[i]++;return `<div class="card empty">${g}<b>${i===2&&noRare?'희귀 없음':'시세 없음'}</b></div>`}
       sums[i]+=x.price*count;priced[i]++;
       return `<div class="card">${g}<b>${fmt(x.price)}</b><small>쿠키 / 1개<br>${fmt(count)}개 ${fmt(x.price*count)}</small></div>`;
-    }).join('')+'</div>';
+    }).join('')+'</div></div>';
   }
   if(live.length>1)h+='<div class="sub">전체 합계: '+G.map((g,i)=>`${g} <b>${priced[i]?fmt(sums[i]):'-'}</b>${missed[i]&&priced[i]?' (일부 제외)':''}`).join(' · ')+'</div>';
   $('money').innerHTML=h||'<small>수량을 입력해 주세요.</small>';
