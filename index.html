@@ -17,6 +17,13 @@ button{cursor:pointer}button.on{background:var(--accent);border-color:var(--acce
 table{width:100%;border-collapse:collapse;white-space:nowrap}
 th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
 th:first-child,td:first-child{text-align:left}th{color:var(--sub);font-weight:600}
+body{background:linear-gradient(180deg,rgba(194,98,45,.16),transparent 260px) no-repeat var(--bg)}
+section{box-shadow:0 4px 14px rgba(0,0,0,.06)}h1{margin:8px 0 14px}
+.row{align-items:center}#orders .row{border:1px solid var(--line);border-radius:12px;padding:8px}
+.icon{width:36px;height:36px;image-rendering:pixelated;flex:none;display:grid;place-items:center;font-size:24px}
+.icon img,td img{width:100%;height:100%}td img{width:24px;height:24px;vertical-align:middle;margin-right:6px;image-rendering:pixelated}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:8px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px}.card b{display:block;font-size:22px;color:var(--accent)}
 .up{color:var(--up)}.down{color:var(--down)}small,.sub{color:var(--sub)}
 </style>
 </head>
@@ -27,6 +34,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--sub);font-weight:60
 
 <div id="calc">
   <section><h2>만들 요리</h2><div id="orders"></div><button id="add">+ 요리 추가</button></section>
+  <section><h2>예상 판매금액</h2><div id="money" class="sub">시세를 불러오는 중…</div><small>만든 요리 전부가 그 등급이라고 가정하고 지금 시세로 계산해요. 팔 때 값이 바뀌면 달라져요.</small></section>
   <section><h2>필요한 재료</h2><div id="result"></div><small>음식·물고기·농부작물 한 칸 99개, 바닐라 작물 한 칸 64개, 셜커 27칸 기준. 재료 손실 방지 효과는 빼지 않은 수량이에요.</small></section>
 </div>
 
@@ -74,11 +82,13 @@ const fmt=n=>n.toLocaleString('ko-KR');
 const opts=a=>a.map(x=>`<option>${x}</option>`).join('');
 const options=Object.entries(R).map(([n,r])=>`<option value="${n}">${r.s}단계 · ${n}</option>`).join('');
 let items=[],nextAt=0;
+const iconOf=n=>items.find(x=>x.baseName===n&&x.grade==='일반')?.icon||'';
+const img=n=>iconOf(n)?`<img src="${iconOf(n)}" alt="">`:'';
 
 let saved=[];try{saved=JSON.parse(localStorage.getItem('cook'))||[]}catch(e){}
 function addRow(o={n:'토마토 파스타',q:1,u:'셜커'}){
   const d=document.createElement('div');d.className='row';
-  d.innerHTML=`<select>${options}</select><input type="number" min="0" step="1"><select>${opts(Object.keys(UNIT))}</select><button title="삭제">✕</button>`;
+  d.innerHTML=`<span class="icon">🍳</span><select>${options}</select><input type="number" min="0" step="1"><select>${opts(Object.keys(UNIT))}</select><button title="삭제">✕</button>`;
   const[n,u]=d.querySelectorAll('select'),q=d.querySelector('input');
   n.value=o.n;q.value=o.q;u.value=o.u;
   d.oninput=calc;d.querySelector('button').onclick=()=>{d.remove();calc()};
@@ -105,6 +115,22 @@ function calc(){
     for(const[name,n]of rows){const s=n/size/27;h+=`<tr><td>${name}</td><td>${fmt(n)}</td><td>${pack(n,size)}</td><td>${Number.isInteger(s)?s:s.toFixed(2)}</td></tr>`}
   });
   $('result').innerHTML=h+'</table>';
+  money(orders);
+}
+function money(orders){
+  for(const d of $('orders').children)d.querySelector('.icon').innerHTML=img(d.querySelector('select').value)||'🍳';
+  if(!items.length)return;
+  const missing=new Set();
+  const cards=['일반','고급','희귀'].map(g=>{
+    let sum=0,skip=0;
+    for(const o of orders){
+      const count=Math.ceil(o.q*UNIT[o.u]);if(!count)continue;
+      const x=items.find(i=>i.baseName===o.n&&i.grade===g);
+      if(x)sum+=x.price*count;else{skip++;missing.add(o.n+' '+g)}
+    }
+    return `<div class="card">${g}<b>${fmt(sum)}</b><small>쿠키${skip?' · 일부 제외':''}</small></div>`;
+  });
+  $('money').innerHTML=`<div class="cards">${cards.join('')}</div>`+(missing.size?`<small>시세가 없어 제외: ${[...missing].join(', ')}</small><br>`:'');
 }
 
 const pct=p=>`<small class="${p>0?'up':p<0?'down':''}">${p>0?'+':''}${p.toFixed(1)}%</small>`;
@@ -118,10 +144,11 @@ async function loadPrices(){
     const best=o=>Math.max(...Object.values(o).map(x=>x.changePercent));
     let h='<table><tr><th>요리 (비쌀수록 위)</th><th>일반</th><th>고급</th><th>희귀</th></tr>';
     for(const[n,o]of Object.entries(by).sort((a,b)=>best(b[1])-best(a[1])))
-      h+=`<tr><td>${n}</td>`+['일반','고급','희귀'].map(g=>o[g]?`<td>${fmt(o[g].price)} ${pct(o[g].changePercent)}</td>`:'<td>-</td>').join('')+'</tr>';
+      h+=`<tr><td>${img(n)}${n}</td>`+['일반','고급','희귀'].map(g=>o[g]?`<td>${fmt(o[g].price)} ${pct(o[g].changePercent)}</td>`:'<td>-</td>').join('')+'</tr>';
     $('now').innerHTML=h+'</table>';
+    calc();
     $('status').textContent=`기준 ${j.updatedAt} · 다음 변동 ${shop.nextChangeClock}`;
-  }catch(e){$('status').textContent='시세를 불러오지 못했어요. 잠시 후 새로고침해 주세요.'}
+  }catch(e){$('status').textContent='시세를 불러오지 못했어요. 잠시 후 새로고침해 주세요.';if(!items.length)$('money').textContent=$('status').textContent}
 }
 
 let history=null;
