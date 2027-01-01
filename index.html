@@ -62,6 +62,27 @@ section{background:linear-gradient(var(--card),var(--card)) padding-box,conic-gr
 .recipe ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px}.recipe li{font-size:12px;padding:1px 7px;border-radius:6px;background:#1c1f3a;border:1px solid var(--line)}
 .recipe li img{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
 .recipe small{display:block;font-size:11px;margin-top:5px}
+#ench .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}#ench .chips button{padding:4px 11px;font-size:13px;border-radius:999px}
+#ench h3{font-size:13px;color:var(--cyan);margin:16px 0 6px}
+.lv{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--sub)}
+.seg{display:flex;flex:1}.seg button{flex:1;border-radius:0;padding:5px 0;font-size:13px}.seg button:first-child{border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0}
+.er{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}.er:last-child{border-bottom:0}
+.er>i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:#090a14;background:var(--cyan)}
+.er>div{flex:1;min-width:0}.er strong{display:block;font-size:15px}.er span{display:block;font-size:12px;color:var(--sub)}
+.er>em{flex:none;text-align:right;font-style:normal;font-size:18px;font-weight:700;color:var(--cyan)}.er>em small{display:block;font-size:11px;font-weight:400}
+.fold{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px;margin-bottom:10px;overflow-x:auto}
+.fold summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:14px}.fold[open]{padding-bottom:12px}
+#eBody .fold{background:var(--field);margin:10px 0 0}
+.cost{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--cyan);background:color-mix(in srgb,var(--cyan) 10%,transparent)}
+.cost span{display:block;font-size:12px;color:var(--sub)}.cost>strong{display:block;font-size:22px;color:var(--cyan)}.cost summary{cursor:pointer;font-size:12px;margin-top:6px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pk{--k:#6cc4ff;border:2px solid var(--k);border-radius:16px;padding:14px 8px;text-align:center;background:var(--field)}
+.pk i{display:inline-block;font-style:normal;font-size:13px;font-weight:800;padding:1px 11px;border-radius:99px;background:var(--k);color:#0d0e18}
+.pk strong{display:block;font-size:18px;color:#fff;margin:10px 0 2px;word-break:keep-all}.pk span{display:block;font-size:14px;color:var(--text);word-break:keep-all}
+#ench h3{font-size:16px}#eBody .cost{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;border:0;padding:12px 14px}#eBody .cost>strong{font-size:20px}#eBody .cost span{font-size:13px}#eBody .cost details{width:100%}
+.steps{margin:0 0 8px;padding-left:20px;font-size:13px}.steps li{margin-bottom:4px}.steps b{color:var(--cyan);margin-right:6px}
+#ench table{font-size:13px}#ench td,#ench th{padding:5px 8px}#ench .wrap td{white-space:normal}
+#ench p{font-size:13px;margin:6px 0}
 </style>
 </head>
 <body>
@@ -69,7 +90,7 @@ section{background:linear-gradient(var(--card),var(--card)) padding-box,conic-gr
 <h1>룬테라 시세 위키</h1>
 <p class="tagline">요리 / 연금술 재료계산기 · 실시간 시세</p>
 <nav class="row"><button data-job="cook">🍳 요리사</button><button data-job="alch">⚗️ 연금술사</button></nav>
-<nav class="row"><button class="on" data-tab="calc">재료 계산기</button><button data-tab="sell">판매 계산기</button><button data-tab="recipe">레시피</button><button data-tab="price">시세</button></nav>
+<nav class="row"><button class="on" data-tab="calc">재료 계산기</button><button data-tab="sell">판매 계산기</button><button data-tab="recipe">레시피</button><button data-tab="price">시세</button><button data-tab="ench">🔮 인챈트</button></nav>
 
 <div id="calc">
   <section><h2 id="h-make"></h2>
@@ -94,50 +115,58 @@ section{background:linear-gradient(var(--card),var(--card)) padding-box,conic-gr
     <div class="row"><select id="hDish"></select><select id="hGrade"><option>희귀</option><option>고급</option><option>일반</option></select></div>
     <div id="predict"></div></section>
 </div>
+<div id="ench" hidden>
+  <section><div class="chips" id="eJob"></div><div class="lv"><span>인챈트 단계</span><div id="eLvRow" class="seg"></div></div><div id="eBody"></div></section>
+  <details class="fold"><summary>🔰 처음이라면 (인챈트 하는 순서)</summary>
+    <ol class="steps"><li><b>분해</b> 바닐라 인챈트 북 → 책 조각</li><li><b>감정</b> 책 조각 10개 → 책 I</li><li><b>합성</b> 같은 책 2권 → 한 단계 위</li><li><b>붙이기</b> 스폰 NPC 아르카</li></ol>
+    <small>도구 효과는 내 직업일 때 손에 들어야 적용돼요. 붙이면 귀속돼요.</small></details>
+  <details class="fold"><summary>⚒️ 강화 단계</summary><div id="eUp"></div></details>
+  <details class="fold"><summary>🍪 비용 · 성공 확률</summary><div id="eCost"></div><small>위키 2027-01-01 기준</small></details>
+</div>
 <footer id="palette"><small>테마</small></footer>
 </main>
 <script>
-// 요리|단계|물고기|바닐라|농부작물   (위키 2026-12-23 기준. 레시피가 바뀌면 여기만 고치면 돼요)
+// 요리|단계|물고기|바닐라|농부작물   (위키 2027-01-01 기준. 레시피가 바뀌면 여기만 고치면 돼요)
 const COOK=`감자 수프|1||감자 8,당근 4|
 호박죽|1||호박 2,밀 4,사탕수수 2|
 송어 버터구이|1|송어 1|감자 16|양파 1,상추 1
 무조림|1|고등어 1|당근 16|무 1,양파 1
 우렁 쌈밥|1|우렁이 1|밀 8|상추 1,양파 1
-옥수수전|2|강꼬치고기 1,피라니아 1|밀 8|옥수수 4,상추 4
-피라니아 튀김|2|피라니아 1,해마 1|감자 16|옥수수 4,무 4
-비트 샐러드|2|깃대돔 1,강꼬치고기 1|비트 8|상추 4,옥수수 4
-해마 맑은국|2|해마 1,깃대돔 1|당근 16|무 4,양파 4
-애호박볶음|2|오징어 1,거북복 1|당근 16|애호박 4,옥수수 4
-오이냉국|2|날치 1,개복치 1|사탕수수 8|오이 4,상추 4
-양배추찜|2|거북복 1,날치 1|감자 16|양배추 4,무 4
-레몬구이|2|개복치 1,오징어 1|감자 16|레몬 4,양파 4
-호박전|2|배스 1,연어 1|호박 4|애호박 4,옥수수 4
-오이 샐러드|2|연어 1,비단잉어 1|비트 8|오이 4,양파 4
-양배추전골|2|비단잉어 1,쏠배감펭 1|당근 16|양배추 4,양파 4
-레몬 세비체|2|쏠배감펭 1,배스 1|달콤한 열매 8|레몬 4,상추 4
+옥수수전|2|강꼬치고기 2,피라니아 2|밀 8|옥수수 6,상추 6
+피라니아 튀김|2|피라니아 2,해마 2|감자 16|옥수수 6,무 6
+비트 샐러드|2|깃대돔 2,강꼬치고기 2|비트 8|상추 6,옥수수 6
+해마 맑은국|2|해마 2,깃대돔 2|당근 16|무 6,양파 6
+애호박볶음|2|오징어 2,거북복 2|당근 16|애호박 6,옥수수 6
+오이냉국|2|날치 2,개복치 2|사탕수수 8|오이 6,상추 6
+양배추찜|2|거북복 2,날치 2|감자 16|양배추 6,무 6
+레몬구이|2|개복치 2,오징어 2|감자 16|레몬 6,양파 6
+호박전|2|배스 2,연어 2|호박 4|애호박 6,옥수수 6
+오이 샐러드|2|연어 2,비단잉어 2|비트 8|오이 6,양파 6
+양배추전골|2|비단잉어 2,쏠배감펭 2|당근 16|양배추 6,양파 6
+레몬 세비체|2|쏠배감펭 2,배스 2|달콤한 열매 8|레몬 6,상추 6
 레몬에이드|2||사탕수수 8|레몬 4
-쑤기미 매운탕|3|쑤기미 1,왕게 1|감자 16|고추 4,무 4
-토마토 파스타|3|왕게 1,철갑상어 1|밀 8|토마토 4,양파 4
-고구마 조림|3|해삼 1,쑤기미 1|당근 16|고구마 4,양배추 4
-키위 소스 구이|3|철갑상어 1,해삼 1|달콤한 열매 8|키위 4,레몬 4
-청새치 스테이크|3|청새치 1,실러캔스 1|감자 16|토마토 4,오이 4
-고추튀김|3|복어 1,청새치 1|밀 8|고추 4,옥수수 4
-키위 카르파초|3|실러캔스 1,바다거북 1|비트 8|키위 4,양파 4
-바다거북 수프|3|바다거북 1,복어 1|호박 4|고구마 4,고추 4`;
+쑤기미 매운탕|3|쑤기미 2,왕게 2|감자 16|고추 6,무 6
+토마토 파스타|3|왕게 2,철갑상어 2|밀 8|토마토 6,양파 6
+고구마 조림|3|해삼 2,쑤기미 2|당근 16|고구마 6,양배추 6
+키위 소스 구이|3|철갑상어 2,해삼 2|달콤한 열매 8|키위 6,레몬 6
+청새치 스테이크|3|청새치 2,실러캔스 2|감자 16|토마토 6,오이 6
+고추튀김|3|복어 2,청새치 2|밀 8|고추 6,옥수수 6
+키위 카르파초|3|실러캔스 2,바다거북 2|비트 8|키위 6,양파 6
+바다거북 수프|3|바다거북 2,복어 2|호박 4|고구마 6,고추 6`;
 // 비약|숙련도 단계|심재|광물:이름:순수:연금:강화|바닐라 재료   (0은 사용할 수 없는 등급)
 const ALCH=`이슬의 비약|0|||수박 조각 12
 산들바람의 비약|0|||설탕 12
-활력의 비약|1|참나무 심재(등급무관) 1|다이아몬드:3:9:18|꿀이 든 병 1
+활력의 비약|1|참나무 심재(등급무관) 1|다이아몬드:2:6:12|꿀이 든 병 1
 풍요의 비약|1|자작나무 심재 1|구리:4:12:24|수박 조각 8
 물결의 비약|1|가문비나무 심재 1|청금석:2:6:12|말린 켈프 8
 숲의 비약|1|참나무 심재 1|레드스톤:2:6:12|뼛가루 8
-화덕의 비약|1|자작나무 심재 1|석탄:2:6:12|설탕 8
-흐름의 비약|2|정글나무 심재 5|다이아몬드:2:6:0|발광 열매 8
-파도의 비약|2|정글나무 심재 5|청금석:1:3:0|말린 켈프 16
+화덕의 비약|1|자작나무 심재 1|석탄:1:3:6|설탕 8
+흐름의 비약|2|정글나무 심재 4|다이아몬드:2:6:0|발광 열매 8
+파도의 비약|2|정글나무 심재 4|청금석:1:3:0|말린 켈프 16
 나이테의 비약|2|짙은 참나무 심재 5|구리:3:9:0|뼛가루 6
 볼칸의 비약|2|짙은 참나무 심재 5|레드스톤:2:0:0|발광 열매 4
 담금질의 비약|2|짙은 참나무 심재 5|석탄:1:3:0|코코아 콩 12
-미식의 비약|2|정글나무 심재 5|석탄:1:3:0|코코아 콩 8
+미식의 비약|2|정글나무 심재 4|석탄:1:3:0|코코아 콩 8
 결실의 비약|3|벚나무 심재 5|구리:3:9:0|뼛가루 2
 제련의 비약|3|벚나무 심재 5|레드스톤:2:0:0|발광 열매 6
 토트의 비약|3|창백한 참나무 심재 5|석탄:1:3:0|꿀이 든 병 1`;
@@ -416,6 +445,219 @@ function theme(name){
 for(const name of Object.keys(P)){const b=document.createElement('button');b.textContent=name;b.onclick=()=>theme(name);document.getElementById('palette').appendChild(b)}
 let t;try{t=localStorage.getItem('theme')}catch(e){}
 theme(t);
+</script>
+<script>
+// 커스텀 인챈트 (위키 2027-01-01 기준) : 이름|설명|I|II|III|IV|V
+(function(){
+const rows=s=>s.split('\n').map(l=>l.split('|'));
+const E={
+'🍳 요리사':{list:rows(`장인의 손맛|희귀가 아닌 요리가 희귀로 완성 (희귀 없는 요리는 고급)|4.6%|13%|20.5%|40%|89%
+풍요의 부름|데메테르의 축복(요리 더 받기) 확률|+0.45%p|+1.3%p|+2.7%p|+5.5%p|+9.5%p
+물오른 손길|같은 요리 이어 만들기: 콤보 10이면 1개 더 (재료 추가 사용)|2%|7%|12%|25%|48%
+번개 조리|'즉시 완성' 기술을 켠 동안 바로 완성 확률|+2.6%p|+7%p|+11.5%p|+18%p|+28.5%p
+풍요의 선물|'연회 준비' 기술을 켠 동안 함께 완성 확률|+1.5%p|+4.1%p|+9%p|+19%p|+32%p
+춤추는 칼날|손질 시간 감소|2%p|4%p|7%p|10%p|14%p`),
+ sp:['두 개의 냄비','대기열의 같은 요리가 1개 함께 완성 (재료 추가 없음)','0.4%','1.1%','3%','6.5%','14%'],
+ pick:[['장인의 손맛','희귀가 많이 나와서 판매금액이 바로 올라요.'],['풍요의 부름','재료 없이 요리가 더 나와요. 항상 적용돼요.'],['물오른 손길','한 가지 요리를 대량으로 만들 때 좋아요. 여러 요리를 번갈아 만들면 번개 조리를 추천해요.']]},
+'⚗️ 연금술사':{list:rows(`지혜의 부름|토트의 축복(비약 더 받기) 확률|+0.6%p|+1.6%p|+3.1%p|+5.9%p|+11%p
+영롱한 빛깔|희귀 비약이 나올 때 1개 더|1%|2.7%|5.2%|8.8%|12%
+고운 가루|비약 즉시 완성 확률|0.6%|1.7%|3.4%|6.3%|11.2%
+지혜의 선물|제조 시간 감소|0.6%|1.7%|3.4%|6.3%|11.2%
+멈추지 않는 증류|같은 비약 이어 만들기: 콤보 1당 시간 감소|0.07%|0.19%|0.38%|0.69%|1.25%
+현자의 깨달음|'현자의 돌' 켠 동안 제조 시간 감소|3%|8.5%|16%|30%|45%`),
+ sp:['쌍둥이 플라스크','대기열의 같은 비약이 1병 함께 완성 (재료 추가 없음)','0.4%','1.1%','3%','6.5%','14%'],
+ pick:[['지혜의 부름','비약이 더 나와요. 항상 적용돼요.'],['영롱한 빛깔','비싼 희귀 비약을 더 받아요. 강화의 현자의 돌과 잘 맞아요.'],['고운 가루','시간을 아껴요. 현자의 돌을 자주 켜면 현자의 깨달음도 좋아요.']]},
+'🌾 농부':{list:rows(`황금 이삭|희귀 작물 확률|+0.95%p|+2.6%p|+5.3%p|+9.8%p|+20.2%p
+대지의 부름|가이아의 축복(작물 더 받기) 확률|+0.85%p|+2.4%p|+4.7%p|+10%p|+22%p
+대지의 선물|축복이 나오면 1개 더|5%|14%|28%|46%|100%
+넉넉한 바구니|네잎클로버 획득 (1개 500쿠키). 바닐라 작물 제외|0.07%|0.21%|0.53%|1.2%|2.6%
+기름진 땅|비료 효과 증가|3.1%|9%|17%|36%|80%
+지치지 않는 손|수확의 손길·되뿌리기 지속 시간|+0.8초|+2.3초|+4.5초|+8.5초|+14.5초`),
+ sp:['밭지기','적힌 비율만큼 수확하면 경작지 작물이 모두 한 단계 성장 (낮을수록 좋음)','1390%','640%','415%','185%','74%'],
+ pick:[['황금 이삭','비싼 희귀 작물이 늘어요. 요리·마력의 스튜 재료예요.'],['대지의 부름','수확량이 늘어요.'],['대지의 선물','대지의 부름과 짝. 쿠키가 목적이면 넉넉한 바구니로 바꿔요.']]},
+'🎣 어부':{list:rows(`쌍둥이 바늘|두 마리 낚을 확률|+1.3%p|+3.6%p|+7%p|+13.5%p|+29%p
+달콤한 유혹|미끼 낚시 때 희귀 물고기 확률|+1.25%p|+3.3%p|+5.9%p|+10.8%p|+22%p
+바다의 부름|트리톤의 축복(물고기 더 받기) 확률|+1.3%p|+3.7%p|+7%p|+14.5%p|+30%p
+바다의 선물|무지개 진주 획득 (1개 500쿠키)|0.13%|0.4%|1.35%|3.2%|7.5%
+성급한 입질|입질 시간 감소|0.35%p|0.98%p|1.9%p|3.9%p|8%p
+만선의 꿈|떼 낚시 지속 시간|+7초|+19.5초|+38초|+76초|+165초`),
+ sp:['바다의 곳간','통발에 희귀 물고기가 쌓임 (1시간당, 접속 안 해도)','3마리','10마리','30마리','70마리','150마리'],
+ pick:[['쌍둥이 바늘','잡는 양이 늘어요.'],['달콤한 유혹','비싼 희귀 물고기가 늘어요.'],['바다의 부름','축복으로 더 받아요. 쿠키가 목적이면 바다의 선물도 좋아요.']]},
+'🪓 목수':{list:rows(`숲의 부름|고다마의 축복(심재 더 받기) 확률. 폴버니언 중엔 1/5|+2.6%p|+6.1%p|+12.1%p|+20.9%p|+33.3%p
+나무의 심장|심재 확률|+0.64%p|+1.9%p|+2.9%p|+4.9%p|+8%p
+천년목|희귀 심재 확률|+0.8%p|+2.4%p|+3.9%p|+6.1%p|+10%p
+무르익은 나뭇결|심재 등급이 한 단계 오를 확률|2.1%|6.2%|9.4%|15.4%|25.7%
+숲의 선물|축복이 나오면 1개 더|3.4%|10%|16%|26%|43%
+거인의 숨결|폴버니언·되심기 지속 시간|+0.3초|+0.9초|+1.45초|+2.35초|+3.8초`),
+ sp:['고목의 부름','원목 400개마다 고목 등장 → 옹이 (1개 20쿠키)','1~2개','1~3개','4~8개','10~20개','20~50개'],
+ pick:[['숲의 부름','수치가 커서 심재가 확 늘어요.'],['나무의 심장','심재 자체가 자주 나와요.'],['천년목','비싼 희귀 심재용. 무르익은 나뭇결도 대안이에요.']]},
+'⛏️ 광부':{list:rows(`두툼한 광맥|광석을 캘 때 원석 1개 더|4.4%|12.5%|24%|44%|92%
+불꽃의 선물|볼칸의 축복 확률|+1.4%p|+3.6%p|+8%p|+14%p|+27%p
+광부의 직감|추가 채굴 확률|+1.2%p|+3%p|+5.4%p|+10%p|+19%p
+산산조각|주변 블록 한 번에 채굴 (확률·칸 수)|1.5% 9칸|4.1% 9칸|8% 18칸|14.5% 18칸|26% 27칸
+메아리 곡괭이|연쇄 채광 지속 시간|+6.5초|+18.5초|+37초|+64초|+100초
+그치지 않는 폭풍|폭풍 채굴 지속 시간|+6.5초|+19초|+37초|+70초|+120초`),
+ sp:['광맥의 속삭임','사용하면 주변 광석이 벽 너머로 빛남 (시간·범위)','10초 4칸','15초 4칸','20초 5칸','30초 7칸','60초 12칸'],
+ pick:[['두툼한 광맥','원석이 가장 직접적으로 늘어요.'],['불꽃의 선물','축복으로 광물이 더 나와요.'],['산산조각','캐는 속도가 빨라져요. 양이 목적이면 광부의 직감이 좋아요.']]}
+};
+const ARMOR=[['⛑️ 투구·흉갑 (서로 바꿔 붙일 수 있음)',rows(`든든한 하루|갈증·배고픔 감소|10%|20%|35%|55%|80%
+생명의 샘|체력 재생|2%|4%|8%|15%|25%
+인어의 숨결|물속 숨 유지|+20%|+40%|+80%|+150%|상시 호흡
+올빼미의 눈|야간 투시 시간|1분|2분|4분|7분|10분
+괴물 사냥꾼|몬스터에게 주는 피해|5%|10%|20%|35%|50%
+마르지 않는 마나|마나 회복 속도|4%|8%|20%|50%|120%
+불사조의 깃|사망 패널티 감소|3%|6%|15%|30%|50%
+용의 비늘|불·용암 피해 감소|10%|20%|40%|70%|100%
+뿌리 깊은 나무|넉백 저항|5%|10%|20%|35%|50%
+철벽|받는 피해 감소|3%|6%|10%|15%|20%`)],
+['👖 레깅스·부츠 (서로 바꿔 붙일 수 있음)',rows(`자석 주머니|아이템 줍기 범위|0.5칸|1칸|1.5칸|2칸|3칸
+바람의 발걸음|이동 속도|5%|10%|15%|25%|40%
+바람의 낫|바닐라 작물 3×3 수확 시간|10초|20초|40초|70초|120초
+돌아오는 봄|바닐라 작물 자동 심기 시간|5초|8초|15초|30초|90초
+대장장이의 불씨|광물이 구워져 나올 확률|10%|20%|40%|70%|100%
+일벌의 열정|성급함|I 10초|I 15초|II 15초|II 18초|III 20초
+토끼 뜀박질|돌진 점프 (거리, 재사용)|3칸 20초|4칸 15초|5칸 10초|6.5칸 5초|8칸 없음
+고양이 착지|낙하 피해 감소|10%|20%|40%|70%|100%
+별빛 수집가|바닐라 경험치|3%|6%|15%|40%|100%
+도굴꾼의 행운|보물상자 등급 상승 확률|1%|2%|5%|10%|20%
+소금쟁이 걸음|물·용암 위 걷기|5초|10초|20초|40초|제한 없음
+돌고래의 꼬리|물속 이동 속도|30%|50%|80%|115%|150%`)]];
+const AP={'🍳 요리사':'바람의 낫, 돌아오는 봄 (바닐라 작물을 직접 키울 때) / 아니면 토끼 뜀박질, 고양이 착지','⚗️ 연금술사':'토끼 뜀박질, 고양이 착지','🌾 농부':'바람의 낫, 돌아오는 봄','🎣 어부':'돌고래의 꼬리, 토끼 뜀박질','🪓 목수':'일벌의 열정, 고양이 착지','⛏️ 광부':'대장장이의 불씨, 일벌의 열정'};
+// 직업별 도구와 +5,10,15,18,20 축복 확률
+const TOOL={'🍳 요리사':['식칼','데메테르의 축복',[8.8,11.9,15,16.9,24.3],'즉시 완성 · 연회 준비'],'⚗️ 연금술사':['막자','토트의 축복',[6.7,11.6,25.4,34.3,45.5],'현자의 돌 · 증폭'],'🌾 농부':['괭이','가이아의 축복',[12.9,19.6,25,27.9,40],'되뿌리기 · 수확의 손길'],'🎣 어부':['낚싯대','트리톤의 축복',[16.2,24.5,31.2,34.9,50],'떼 낚시 · 쌍걸이'],'🪓 목수':['도끼','고다마의 축복',[12.1,18.4,23.4,26.2,40],'되심기 · 폴버니언'],'⛏️ 광부':['곡괭이','볼칸의 축복',[13.8,20.8,26.5,29.7,42.5],'폭풍 채굴 · 연쇄 채광']};
+// 감정 확률(%) : 도구 책은 그 도구를 골랐을 때, 방어구 책은 그 부위 책이 나왔을 때
+const PROB={
+'🍳 요리사':'풍요의 부름 10,풍요의 선물 13,물오른 손길 17,장인의 손맛 17,번개 조리 13,춤추는 칼날 20,두 개의 냄비 10',
+'⚗️ 연금술사':'지혜의 부름 13,지혜의 선물 17,멈추지 않는 증류 16,고운 가루 17,영롱한 빛깔 13,현자의 깨달음 14,쌍둥이 플라스크 10',
+'🌾 농부':'대지의 부름 14,황금 이삭 14,넉넉한 바구니 14,기름진 땅 14,지치지 않는 손 18,대지의 선물 16,밭지기 10',
+'🎣 어부':'바다의 선물 14,만선의 꿈 15,바다의 부름 16,성급한 입질 16,달콤한 유혹 14,쌍둥이 바늘 15,바다의 곳간 10',
+'🪓 목수':'숲의 부름 16,나무의 심장 16,무르익은 나뭇결 14,천년목 14,숲의 선물 16,거인의 숨결 14,고목의 부름 10',
+'⛏️ 광부':'광부의 직감 16,불꽃의 선물 16,메아리 곡괭이 18,두툼한 광맥 15,산산조각 8,그치지 않는 폭풍 17,광맥의 속삭임 10'};
+const PART={'투구':'든든한 하루 15.38,생명의 샘 10,인어의 숨결 24.87,올빼미의 눈 24.87,괴물 사냥꾼 24.87',
+'흉갑':'마르지 않는 마나 10,불사조의 깃 23.08,용의 비늘 15.38,뿌리 깊은 나무 25.77,철벽 25.77',
+'레깅스':'도굴꾼의 행운 8.33,별빛 수집가 8.33,자석 주머니 8.33,고양이 착지 22.22,바람의 낫 22.22,대장장이의 불씨 22.22,돌아오는 봄 8.33',
+'부츠':'토끼 뜀박질 10,바람의 발걸음 20,소금쟁이 걸음 20,일벌의 열정 20,돌고래의 꼬리 30'};
+const pmap=s=>Object.fromEntries(s.split(',').map(x=>{const i=x.lastIndexOf(' ');return[x.slice(0,i),+x.slice(i+1)]}));
+const CHANCE={};
+Object.values(PROB).forEach(v=>Object.entries(pmap(v)).forEach(([n,p])=>CHANCE[n]=p+'%'));
+Object.entries(PART).forEach(([part,v])=>Object.entries(pmap(v)).forEach(([n,p])=>CHANCE[n]=p+'%'));
+const ROMAN=['I','II','III','IV','V'],$=id=>document.getElementById(id);
+const get=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
+const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let cur=get('eJob',get('job','cook')==='alch'?'⚗️ 연금술사':'🍳 요리사'),lv=+get('eLv',4);
+if(cur!=='🛡️ 방어구'&&!E[cur])cur='🍳 요리사';
+const SHORT=Object.fromEntries(`장인의 손맛:희귀 요리로 바뀔 확률
+풍요의 부름:요리 1개 더
+물오른 손길:연속 제작 시 1개 더 (재료 사용)
+번개 조리:즉시 완성 (기술 켰을 때)
+풍요의 선물:함께 완성 (연회 준비 중)
+춤추는 칼날:손질 빨라짐
+두 개의 냄비:대기열 요리 1개 함께 완성
+지혜의 부름:비약 1개 더
+영롱한 빛깔:희귀 비약 1개 더
+고운 가루:즉시 완성
+지혜의 선물:제조 빨라짐
+멈추지 않는 증류:연속 제작 시 빨라짐
+현자의 깨달음:빨라짐 (현자의 돌 중)
+쌍둥이 플라스크:대기열 비약 1병 함께 완성
+황금 이삭:희귀 작물
+대지의 부름:작물 더 받기
+대지의 선물:축복 때 1개 더
+넉넉한 바구니:네잎클로버 (500쿠키)
+기름진 땅:비료 효과 증가
+지치지 않는 손:도구 기술 오래가기
+밭지기:이만큼 수확하면 밭 전체 성장
+쌍둥이 바늘:두 마리 낚기
+달콤한 유혹:희귀 물고기 (미끼 사용)
+바다의 부름:물고기 더 받기
+바다의 선물:무지개 진주 (500쿠키)
+성급한 입질:입질 빨라짐
+만선의 꿈:떼 낚시 오래가기
+바다의 곳간:통발에 시간당 희귀 물고기
+숲의 부름:심재 더 받기
+나무의 심장:심재 나올 확률
+천년목:희귀 심재
+무르익은 나뭇결:심재 등급 상승
+숲의 선물:축복 때 1개 더
+거인의 숨결:도구 기술 오래가기
+고목의 부름:고목 옹이 (20쿠키)
+두툼한 광맥:원석 1개 더
+불꽃의 선물:광물 더 받기
+산산조각:한 번에 여러 칸 채굴
+광부의 직감:추가 채굴
+메아리 곡괭이:연쇄 채광 오래가기
+그치지 않는 폭풍:폭풍 채굴 오래가기
+광맥의 속삭임:벽 너머 광석 보기 (시간·범위)`.split('\n').map(l=>l.split(':')));
+const row=(e,mark)=>`<div class="er">${mark?`<i>${mark}</i>`:''}<div><strong>${e[0]}</strong><span>${SHORT[e[0]]||e[1]}</span></div><em>${e[2+lv]}<small>감정 ${CHANCE[e[0]]}</small></em></div>`;
+const fold=(title,body)=>`<details class="fold"><summary>${title}</summary>${body}</details>`;
+// 책 1권을 만들어 붙이는 비용. 합성: [성공률, 확정 횟수, 합성제, 쿠키, 책 조각] (II~V 순서)
+const KIND={
+  tool:{syn:[[.8,3,40,10000,0],[.5,4,180,15000,0],[.2,10,300,60000,0],[.1,20,300,450000,600]],ink:[['옅은',10],['옅은',100],['선명한',200],['짙은',300],['빛나는',300]],att:[50000,140000,340000,550000,610000]},
+  armor:{syn:[[.8,3,40,10000,0],[.5,4,140,12000,0],[.2,10,140,20000,0],[.1,20,150,30000,50]],ink:[['옅은',10],['옅은',100],['선명한',140],['짙은',180],['빛나는',200]],att:[25000,70000,170000,190000,210000]},
+  armor4:{syn:[[.8,3,40,10000,0],[.5,4,180,15000,0],[.2,10,300,60000,0],[.1,20,300,90000,200]],ink:[['옅은',10],['옅은',100],['선명한',200],['짙은',300],['빛나는',300]],att:[50000,140000,340000,550000,610000]}};
+// avg=false 는 전부 한 번에 성공, true 는 실패까지 넣은 평균
+function cost(kind,level,avg){
+  const k=KIND[kind],r={books:0,cookie:k.att[level],frag:0,agent:[]};
+  let need=1;
+  if(level===4){ // V는 실패해도 책이 남아요
+    const[p,n,a,c,f]=k.syn[3],t=avg?(1-(1-p)**n)/p:1;
+    r.agent[3]=a*t;r.cookie+=c*t;r.frag+=f*t;need=2;
+  }
+  for(let i=Math.min(level,3)-1;i>=0;i--){
+    const[p,n,a,c]=k.syn[i],t=avg?(1-(1-p)**n)/p:1;
+    r.agent[i]=a*need*t;r.cookie+=c*need*t;need*=t+1;
+  }
+  r.books=need;r.frag+=need*10;return r;
+}
+const man=n=>n>=10000?`${+(n/10000).toFixed(n>=1000000?0:1)}만`:Math.round(n).toLocaleString('ko-KR');
+function costBox(kind,title){
+  const a=cost(kind,lv,false),b=cost(kind,lv,true),ink=KIND[kind].ink[lv];
+  const line=(name,x,y)=>`<tr><td>${name}</td><td>${x}</td>${lv?`<td>${y}</td>`:''}</tr>`;
+  const num=n=>Math.round(n).toLocaleString('ko-KR');
+  let h=`<div class="cost"><span>${ROMAN[lv]}단계 ${title}</span><strong>최소 ${man(a.cookie)} 쿠키</strong>${lv?`<span>실패까지 치면 평균 약 ${man(b.cookie)}</span>`:''}<details><summary>필요한 재료 보기</summary><table><tr><th>재료</th><th>최소</th>${lv?'<th>평균</th>':''}</tr>`;
+  h+=line('인챈트 북 I',num(a.books)+'권',num(b.books)+'권')+line('책 조각',num(a.frag),num(b.frag));
+  a.agent.forEach((v,i)=>h+=line('합성제 '+ROMAN[i+1],num(v),num(b.agent[i])));
+  return h+line(ink[0]+' 주문 잉크',num(ink[1]),num(ink[1]))+'</table><small>원하는 효과가 나올 때까지 감정하는 비용과, 합성제·잉크를 만드는 재료값은 뺐어요.</small></details></div>';
+}
+const KW=Object.fromEntries('장인의 손맛:희귀 요리 UP,풍요의 부름:요리 +1개,물오른 손길:연속 제작 +1개,두 개의 냄비:동시 완성,지혜의 부름:비약 +1병,영롱한 빛깔:희귀 비약 +1병,고운 가루:즉시 완성,쌍둥이 플라스크:동시 완성,황금 이삭:희귀 작물 UP,대지의 부름:작물 더 받기,대지의 선물:축복 +1개,밭지기:밭 전체 성장,쌍둥이 바늘:두 마리 낚기,달콤한 유혹:희귀 물고기 UP,바다의 부름:물고기 더 받기,바다의 곳간:통발 자동 수확,숲의 부름:심재 더 받기,나무의 심장:심재 UP,천년목:희귀 심재 UP,고목의 부름:옹이 얻기,두툼한 광맥:원석 +1개,불꽃의 선물:광물 더 받기,산산조각:여러 칸 채굴,광맥의 속삭임:광석 투시,마르지 않는 마나:마나 회복,든든한 하루:배고픔 감소,철벽:피해 감소,불사조의 깃:사망 손해 감소,자석 주머니:멀리서 줍기,바람의 발걸음:이동 속도'.split(',').map(x=>x.split(':')));
+const COLOR=['#ffd45c','#5dffb0','#6cc4ff','#ff8ad8'];
+const pk=(name,tag,i)=>`<div class="pk" style="--k:${COLOR[i%4]}"><i>${tag}</i><strong>${name}</strong><span>${KW[name]}</span></div>`;
+const chips=(box,names,on,click)=>{box.innerHTML='';names.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;if(on(n,i))b.className='on';b.onclick=()=>click(n,i);box.appendChild(b)})};
+const table=(head,body,cls='')=>`<table class="${cls}"><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr>${body.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+function draw(){
+  chips($('eJob'),[...Object.keys(E),'🛡️ 방어구'],n=>n===cur,n=>{cur=n;set('eJob',n);draw()});
+  chips($('eLvRow'),ROMAN.map(r=>r+'단계'),(n,i)=>i===lv,(n,i)=>{lv=i;set('eLv',i);draw()});
+  let h='';
+  if(cur==='🛡️ 방어구'){
+    const grid=(title,names)=>`<h3>${title}</h3><div class="g2">${names.map((n,i)=>pk(n,'추천',i)).join('')}</div>`;
+    h+=grid('⛑️ 투구·흉갑',['마르지 않는 마나','든든한 하루','철벽','불사조의 깃'])+grid('👖 레깅스·부츠',['자석 주머니','바람의 발걸음']);
+    h+=fold('직업별로 남은 2칸',Object.entries(AP).map(([j,t])=>`<p><b>${j}</b><br>${t}</p>`).join(''));
+    h+=costBox('armor','1권 최소')+costBox('armor4','자석·봄·토끼·생명의 샘');
+    Object.entries(PART).forEach(([part,v])=>h+=fold(part+' 수치 · 감정 확률',Object.keys(pmap(v)).map(n=>row(ARMOR.flatMap(a=>a[1]).find(e=>e[0]===n))).join('')));
+    h+='<p class="sub">감정 %는 그 부위 책이 나왔을 때 확률이에요. 무작위 감정 1회 기준은 10분의 1.</p>';
+  }else{
+    const j=E[cur],names=j.pick.map(p=>p[0]);
+    h+=`<h3>${cur} ${TOOL[cur][0]}</h3><div class="g2">${[...names,j.sp[0]].map((n,i)=>pk(n,i<3?i+1+'순위':'특수칸',i)).join('')}</div>`;
+    h+=costBox('tool','1권 최소');
+    h+=fold('수치 · 감정 확률 자세히',names.map((n,i)=>row(j.list.find(e=>e[0]===n),i+1)).join('')+row(j.sp,'특')+'<p class="sub">감정 %는 이 직업 도구를 골라 감정할 때예요.</p>');
+    h+=fold('다른 효과 보기',j.list.filter(e=>!names.includes(e[0])).map(e=>row(e)).join(''));
+    h+=fold('왜 추천하나요?',j.pick.map(([n,w])=>`<p><b>${n}</b><br>${w}</p>`).join(''));
+  }
+  $('eBody').innerHTML=h;
+  const t=TOOL[cur];
+  let u=table(['강화','열리는 칸'],[['+5','일반 1칸 · 도구 기술 사용'],['+10','일반 2칸'],['+15','일반 3칸'],['+18','일반 3칸 + 특수 1칸'],['+20','축복 확률 크게 상승']]);
+  if(t)u+=`<h3>${t[0]} · ${t[1]} (기술: ${t[3]})</h3>`+table(['+5','+10','+15','+18','+20'],[t[2].map(x=>x+'%')]);
+  u+='<h3>성공 확률</h3>'+table(['구간','성공','실패하면'],[['+0 → +10','95 → 50%','안 떨어짐'],['+10 → +16','30.8 → 10.5%','3~20% 확률로 1단계 하락'],['+16 → +20','7 → 1.4%','35~60% 확률로 1단계 하락']]);
+  u+='<p><b>목표 추천:</b> +10까지는 안전하게, 여유가 되면 +15(일반 3칸). +18 특수 칸은 하락 위험이 커서 보호의 돌을 챙겨요.</p><p>강화 단계가 떨어지면 칸이 잠기지만 인챈트는 사라지지 않아요.</p>';
+  $('eUp').innerHTML=u;
+}
+$('eCost').innerHTML='<h3>감정 (책 I 얻기)</h3><p>무작위: 책 조각 10개<br>도구 선택: 책 조각 10개 + 직업 조각 10개 + 마력의 스튜 1개(농부·어부·요리사) 또는 마력의 비약 1개(목수·광부·연금술사)<br>방어구 책은 무작위 감정에서만 나와요. 특수 책은 도구 감정의 10% 확률이에요.</p>'
+ +'<h3>합성 (도구 책)</h3>'+table(['만들 책','성공','확정','합성제','쿠키'],[['II','80%','3번째','II 40개','1만'],['III','50%','4번째','III 180개','1.5만'],['IV','20%','10번째','IV 300개','6만'],['V','10%','20번째','V 300개 + 책 조각 600','45만']])
+ +'<p>실패하면 II~IV는 책 1권이 사라지고, V는 2권 모두 남아요. 방어구 책은 III부터 대체로 더 저렴해요.</p>'
+ +'<h3>붙이기 · 추출 (도구 책)</h3>'+table(['단계','주문 잉크','붙이기 쿠키','추출 쿠키'],[['I','옅은 10','5만','5천'],['II','옅은 100','14만','3만'],['III','선명한 200','34만','20만'],['IV','짙은 300','55만','60만'],['V','빛나는 300','61만','200만']])
+ +'<p>같은 칸에 덮어 붙이면 전 효과는 사라지니 남기려면 먼저 추출해요.</p>';
+draw();
+})();
 </script>
 </body>
 </html>
