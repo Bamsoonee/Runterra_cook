@@ -54,6 +54,8 @@ section{background:linear-gradient(var(--card),var(--card)) padding-box,conic-gr
 .parts{margin-top:6px;gap:5px}.parts span{padding:2px 7px;font-size:12px}
 .sum{margin-top:6px;padding:4px 10px;gap:6px;border-radius:8px;font-size:13px}.sum b{font-size:18px}
 .base{display:block;font-size:11px}
+tr.hi td{background:color-mix(in srgb,var(--up) 12%,transparent)}.badge{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--up)}
+.verdict{display:block;font-size:13px;font-weight:700;margin-top:3px}
 #find,#pfind{width:100%;box-sizing:border-box;margin-bottom:6px}
 #book h3{font-size:13px;color:var(--cyan);margin:12px 0 6px}
 .book{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
@@ -83,6 +85,7 @@ section{background:linear-gradient(var(--card),var(--card)) padding-box,conic-gr
 .steps{margin:0 0 8px;padding-left:20px;font-size:13px}.steps li{margin-bottom:4px}.steps b{color:var(--cyan);margin-right:6px}
 #ench table{font-size:13px}#ench td,#ench th{padding:5px 8px}#ench .wrap td{white-space:normal}
 #ench p{font-size:13px;margin:6px 0}
+#top{position:fixed;right:16px;bottom:20px;width:46px;height:46px;padding:0;border-radius:50%;font-size:20px;font-weight:800;border-color:var(--cyan);background:var(--card);box-shadow:0 0 14px color-mix(in srgb,var(--cyan) 60%,transparent);z-index:10}
 </style>
 </head>
 <body>
@@ -111,8 +114,8 @@ section{background:linear-gradient(var(--card),var(--card)) padding-box,conic-gr
 
 <div id="price" hidden>
   <section><h2>지금 시세</h2><div id="status" class="sub">불러오는 중…</div><input id="pfind" type="search" placeholder="이름으로 검색 (예: 파스타)"><div id="now"></div><p id="pnone" class="sub" hidden>검색 결과가 없어요.</p><small>기준가 대비 -20% ~ +10% 안에서 변동하고, 많이 팔린 상품은 값이 내려가요.</small></section>
-  <section><h2>다음 변동 추정</h2>
-    <div class="row"><select id="hDish"></select><select id="hGrade"><option>희귀</option><option>고급</option><option>일반</option></select></div>
+  <section><h2>지금 팔까? 기다릴까?</h2>
+    <div class="row"><select id="hDish"></select></div>
     <div id="predict"></div></section>
 </div>
 <div id="ench" hidden>
@@ -369,14 +372,15 @@ function showPrices(){
   const shop=all.shops.find(x=>x.shopId===J.shop);
   nextAt=Date.parse(shop.nextChangeAt);
   const by={};items.forEach(x=>(by[x.baseName]??={})[x.grade]=x);
-  const best=o=>Math.max(...Object.values(o).map(x=>x.changePercent));
-  let h='<table><tr><th>상품 (비쌀수록 위)</th><th>일반</th><th>고급</th><th>희귀</th></tr>';
-  for(const[n,o]of Object.entries(by).sort((a,b)=>best(b[1])-best(a[1])))
-    h+=`<tr><td>${img(n)}${n}</td>`+['일반','고급','희귀'].map(g=>o[g]?`<td>${fmt(o[g].price)} ${pct(o[g].changePercent)}<small class="base">기준 ${fmt(o[g].basePrice)}</small></td>`:'<td>-</td>').join('')+'</tr>';
+  const high=o=>Object.values(o).filter(x=>x.changePercent>0).length>=2;
+  const avg=o=>Object.values(o).reduce((s,x)=>s+x.changePercent,0)/Object.keys(o).length;
+  let h='<table><tr><th>상품 (📈 높은 시세가 위)</th><th>일반</th><th>고급</th><th>희귀</th></tr>';
+  for(const[n,o]of Object.entries(by).sort((a,b)=>high(b[1])-high(a[1])||avg(b[1])-avg(a[1])))
+    h+=`<tr class="${high(o)?'hi':''}"><td>${img(n)}${n}${high(o)?'<em class="badge">📈 높음</em>':''}</td>`+['일반','고급','희귀'].map(g=>o[g]?`<td>${fmt(o[g].price)} ${pct(o[g].changePercent)}<small class="base">기준 ${fmt(o[g].basePrice)}</small></td>`:'<td>-</td>').join('')+'</tr>';
   $('now').innerHTML=h+'</table>';
   filterNow();
   $('status').textContent=`기준 ${all.updatedAt} · 다음 변동 ${shop.nextChangeClock}`;
-  calc();sellCalc();book();
+  calc();sellCalc();book();predict();
 }
 function setJob(j){
   job=j;J=JOBS[j];R=J.R;items=[];
@@ -404,21 +408,19 @@ async function loadHistory(){
   predict();
 }
 function predict(){
-  const box=$('predict'),key=$('hDish').value+'|'+$('hGrade').value;
-  if(!history)return box.textContent='아직 쌓인 기록이 없어요. 자동 수집을 설정하면 며칠 뒤부터 보여요.';
-  const rows=history.filter(r=>key in r.p).map(r=>({t:r.t,v:r.p[key]}));
-  if(!rows.length)return box.textContent='이 상품은 기록이 없어요.';
-  const cur=rows.at(-1).v;
-  let up=0,same=0,down=0;
-  for(let i=0;i<rows.length-1;i++)if(Math.abs(rows[i].v-cur)<=5){const d=rows[i+1].v-rows[i].v;d>0?up++:d<0?down++:same++}
-  const n=up+same+down;
-  let h=`<p>마지막 기록: ${pct(cur)}</p>`;
-  h+=n<5?`<p class="sub">비슷한 상황 기록이 ${n}번뿐이라 아직 추정하지 않아요. (5번 이상 필요)</p>`
-    :`<p>비슷한 가격대(±5%p) ${n}번 중 다음 변동에서 <b class="up">상승 ${Math.round(up/n*100)}%</b> · 유지 ${Math.round(same/n*100)}% · <b class="down">하락 ${Math.round(down/n*100)}%</b></p>`;
-  const hours={};rows.forEach(r=>(hours[+r.t.slice(11,13)]??=[]).push(r.v));
-  h+='<table><tr><th>변동 시각</th><th>평균 등락</th><th>기록 수</th></tr>';
-  Object.keys(hours).sort((a,b)=>a-b).forEach(k=>{const a=hours[k];h+=`<tr><td>${k}시</td><td>${pct(a.reduce((x,y)=>x+y,0)/a.length)}</td><td>${a.length}</td></tr>`});
-  box.innerHTML=h+'</table><small>과거 기록의 통계라서 실제와 다를 수 있어요.</small>';
+  const box=$('predict'),name=$('hDish').value;
+  if(!history)return box.textContent='아직 쌓인 기록이 없어요.';
+  // 시세가 바뀐 기록만 세요 (같은 값이 두 번 저장된 건 제외)
+  const seen=history.filter((r,i)=>!i||JSON.stringify(r.p)!==JSON.stringify(history[i-1].p));
+  const cards=GRADES.map(g=>{
+    const values=seen.map(r=>r.p[name+'|'+g]).filter(v=>v!==undefined);
+    const now=items.find(x=>x.baseName===name&&x.grade===g);
+    if(!now||values.length<10)return `<div class="card empty">${g}<b>기록 부족</b></div>`;
+    const p=Math.round(values.filter(v=>v>now.changePercent).length/values.length*100);
+    const[text,cls]=p<=25?['지금 팔기','up']:p>=60?['기다리기','down']:['보통',''];
+    return `<div class="card">${g}<b>${p}%</b><small>지금 ${pct(now.changePercent)}</small><span class="verdict ${cls}">${text}</span></div>`;
+  });
+  box.innerHTML=`<p class="sub">다음 변동 때 지금보다 비싸질 가능성</p><div class="cards">${cards.join('')}</div><small>과거 기록 ${seen.length}번 중 지금보다 높았던 비율이에요. 시세는 직전 값과 거의 상관없이 바뀌어서 정확한 예측은 안 돼요.</small>`;
 }
 
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
@@ -426,7 +428,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
 });
 $('add').onclick=()=>{addRow();calc()};
 $('addSale').onclick=()=>{addSale();sellCalc()};
-$('hDish').onchange=$('hGrade').onchange=predict;
+$('hDish').onchange=predict;
 $('ore').onchange=calc;
 $('find').oninput=book;
 $('pfind').oninput=filterNow;
@@ -657,6 +659,14 @@ $('eCost').innerHTML='<h3>감정 (책 I 얻기)</h3><p>무작위: 책 조각 10�
  +'<h3>붙이기 · 추출 (도구 책)</h3>'+table(['단계','주문 잉크','붙이기 쿠키','추출 쿠키'],[['I','옅은 10','5만','5천'],['II','옅은 100','14만','3만'],['III','선명한 200','34만','20만'],['IV','짙은 300','55만','60만'],['V','빛나는 300','61만','200만']])
  +'<p>같은 칸에 덮어 붙이면 전 효과는 사라지니 남기려면 먼저 추출해요.</p>';
 draw();
+})();
+</script>
+<button id="top" type="button" aria-label="맨 위로" title="맨 위로" hidden>↑</button>
+<script>
+(function(){
+const b=document.getElementById('top');
+addEventListener('scroll',()=>{b.hidden=scrollY<300},{passive:true});
+b.onclick=()=>scrollTo({top:0,behavior:'smooth'});
 })();
 </script>
 </body>
